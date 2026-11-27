@@ -2,7 +2,7 @@ import type {CinemaFilm,Program} from './cinema.ts';
 import type {StreamingTitle} from './streaming.ts';
 
 export const WATCHLIST_KEY='freizeitblick:media-watchlist:v1';
-export type MediaRating={value:number;source:'IMDb'|'Moviepilot';url?:string};
+export type MediaRating={value:number;source:'IMDb'|'Moviepilot';url?:string;votes?:number};
 export type MediaTrailer={kind:'youtube';id:string;label?:string}|{kind:'mp4';url:string};
 export type WatchlistMetadata={rating?:MediaRating;trailer?:MediaTrailer;year?:number};
 export const providerNames={netflix:'Netflix',disney:'Disney+',magenta:'MagentaTV',other:'Weitere Dienste',rtl:'RTL+'} as const;
@@ -38,9 +38,9 @@ function https(value:unknown):value is string{
  try{return new URL(value).protocol==='https:';}catch{return false;}
 }
 
-export function mediaRating(value:unknown,source:unknown,url?:unknown):MediaRating|undefined{
+export function mediaRating(value:unknown,source:unknown,url?:unknown,votes?:unknown):MediaRating|undefined{
  if(typeof value!=='number'||!Number.isFinite(value)||value<=0||value>10||(source!=='IMDb'&&source!=='Moviepilot'))return;
- return {value,source,...(https(url)?{url}:{})};
+ return {value,source,...(https(url)?{url}:{}),...(Number.isSafeInteger(votes)&&Number(votes)>0?{votes:Number(votes)}:{})};
 }
 
 export function cinemaTrailer(url:unknown):MediaTrailer|undefined{
@@ -66,7 +66,7 @@ export function readWatchlist(raw:string|null):WatchlistEntry[]{
     &&item.key==='streaming:'+item.provider+':'+item.type+':'+item.id;
  }).map(entry=>{
   const {rating,trailer,year,...base}=entry;
-  const verifiedRating=mediaRating(rating?.value,rating?.source,rating?.url);
+  const verifiedRating=mediaRating(rating?.value,rating?.source,rating?.url,rating?.votes);
   const verifiedTrailer=trailer?.kind==='mp4'?cinemaTrailer(trailer.url):youtubeTrailer(trailer?.id,trailer?.label);
   return {...base,...(verifiedRating?{rating:verifiedRating}:{}),...(verifiedTrailer?{trailer:verifiedTrailer}:{}),
    ...(Number.isInteger(year)?{year}:{})};
@@ -93,4 +93,12 @@ export function currentCinemaBookings(programs:Program[],now=new Date()){
   }
  }
  return {active,complete:dates.every(date=>validPrograms.some(program=>program.date===date))};
+}
+
+// Enrich old bookmarks without replacing unrelated ratings or identity fields.
+export function missingWatchlistMetadata(entry:WatchlistMetadata,details:WatchlistMetadata):WatchlistMetadata{
+ const missing:WatchlistMetadata=Object.fromEntries(Object.entries(details).filter(([field,value])=>value!==undefined&&entry[field as keyof WatchlistMetadata]===undefined));
+ if(entry.rating&&entry.rating.votes===undefined&&details.rating?.votes!==undefined&&entry.rating.source===details.rating.source
+  &&(!entry.rating.url||!details.rating.url||entry.rating.url===details.rating.url))missing.rating=details.rating;
+ return missing;
 }

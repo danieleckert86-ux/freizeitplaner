@@ -31,7 +31,7 @@ export function savedStreamingTrailer(data:StreamingTrailer,season?:number):Medi
 }
 
 export function savedCinemaDetails(details:FilmDetails):WatchlistMetadata{
- return {year:details.year,rating:mediaRating(details.rating,details.ratingSource,details.ratingUrl),trailer:cinemaTrailer(details.trailer)};
+ return {year:details.year,rating:mediaRating(details.rating,details.ratingSource,details.ratingUrl,details.votes),trailer:cinemaTrailer(details.trailer)};
 }
 
 export async function loadSavedDetails(entry:WatchlistEntry,date?:string):Promise<WatchlistMetadata>{
@@ -48,11 +48,11 @@ export async function loadSavedDetails(entry:WatchlistEntry,date?:string):Promis
  if(entry.provider==='rtl')return {};
  const query=new URLSearchParams({id:entry.id,provider:entry.provider});
  const [score,video]=await Promise.allSettled([
-  entry.rating?null:read<StreamingRating>('/api/streaming/rating?'+query),
+  entry.rating?.votes!==undefined?null:read<StreamingRating>('/api/streaming/rating?'+query),
   entry.trailer?null:loadStreamingTrailer(entry.id,entry.provider),
  ]);
  const rating=score.status==='fulfilled'?score.value:null;
  const trailer=video.status==='fulfilled'?video.value:null;
- return {rating:rating?mediaRating(rating.rating,rating.ratingSource,rating.ratingUrl):undefined,
+ return {rating:rating?mediaRating(rating.rating,rating.ratingSource,rating.ratingUrl,rating.votes):undefined,
   trailer:trailer?savedStreamingTrailer(trailer):undefined};
 }

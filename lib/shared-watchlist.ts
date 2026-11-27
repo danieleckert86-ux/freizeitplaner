@@ -1,4 +1,4 @@
-import {readWatchlist,type WatchlistEntry,type WatchlistMetadata} from './media-watchlist.ts';
+import {missingWatchlistMetadata,readWatchlist,type WatchlistEntry,type WatchlistMetadata} from './media-watchlist.ts';
 import {addRecommendedSeries,RECOMMENDATION_BATCH} from './recommended-series.ts';
 
 export type WatchlistOperation={id:string}&(
@@ -62,7 +62,7 @@ export function applyWatchlistOperations(state:SharedWatchlist,operations:Watchl
   }else{
    entries=entries.map(entry=>{
     if(entry.key!==operation.key)return entry;
-    const missing=Object.fromEntries(Object.entries(operation.details).filter(([field,value])=>value!==undefined&&entry[field as keyof WatchlistMetadata]===undefined));
+    const missing=missingWatchlistMetadata(entry,operation.details);
     return {...entry,...missing};
    });
   }

@@ -29,7 +29,7 @@ function StreamingCard({title,onRating,watchlist}:{title:StreamingTitle;watchlis
  const score=title.rating??rating?.rating,source=title.ratingSource??rating?.ratingSource;
  if(loading)return <article className="film-card film-card-loading compact-media-loading" aria-busy="true"><RefreshCw className="spin" size={20}/><p>Bewertung wird geprüft …</p></article>;
  if(!passesCinemaRating(score,source)||!passesProductionCountry(title.productionCountries)||title.isAnime===true)return null;
- const bookmark={...streamingBookmark(title),year:title.year,rating:mediaRating(score,source,title.ratingUrl||rating?.ratingUrl)};
+ const bookmark={...streamingBookmark(title),year:title.year,rating:mediaRating(score,source,title.ratingUrl||rating?.ratingUrl,title.votes??rating?.votes)};
  function saveTrailer(){
   void loadStreamingTrailer(title.id,title.provider||'netflix').then(data=>watchlist.complete(bookmark.key,{trailer:savedStreamingTrailer(data,title.season)})).catch(()=>{});
  }

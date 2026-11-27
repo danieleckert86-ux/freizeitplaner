@@ -2,7 +2,7 @@ import {sourceCache} from './source-cache.ts';
 import {mediaRating,type WatchlistMetadata} from './media-watchlist.ts';
 import {summarizeOffers,secureOfferUrl,validCatalogTarget,type CatalogOffer,type ServiceAvailability} from './watchlist-availability.ts';
 
-type Content={title?:string;fullPath?:string;originalReleaseYear?:number;posterUrl?:string;scoring?:{imdbScore?:number};externalIds?:{imdbId?:string}};
+type Content={title?:string;fullPath?:string;originalReleaseYear?:number;posterUrl?:string;scoring?:{imdbScore?:number;imdbVotes?:number};externalIds?:{imdbId?:string}};
 type CatalogNode={id?:string;content?:Content;offers?:CatalogOffer[]};
 export type CatalogResult=WatchlistMetadata&{
  status:'ok'|'stale'|'error';checkedAt:string|null;attemptedAt:string;services?:ServiceAvailability[];
@@ -14,14 +14,14 @@ export async function getWatchlistCatalog(target:string):Promise<CatalogResult>{
  if(!validCatalogTarget(target))throw Error('Ungültiger Titel.');
  if(running.has(target))return running.get(target)!;
  const task=(async()=>{
-  const key='watchlist-catalog:v1:'+target;
+  const key='watchlist-catalog:v2:'+target;
   let old=memory.get(target);
   if(!old)try{old=await sourceCache()?.get(key) as CatalogResult|undefined;}catch{}
   if(old&&Date.now()-Date.parse(old.attemptedAt)<(old.status==='ok'?ttl:300000))return old;
   const attemptedAt=new Date().toISOString();
   let result:CatalogResult;
   try{
-   const fields='id content(country:DE,language:de){title fullPath originalReleaseYear posterUrl scoring{imdbScore} externalIds{imdbId}} offers(country:DE,platform:WEB){monetizationType standardWebURL package{shortName clearName}}';
+   const fields='id content(country:DE,language:de){title fullPath originalReleaseYear posterUrl scoring{imdbScore imdbVotes} externalIds{imdbId}} offers(country:DE,platform:WEB){monetizationType standardWebURL package{shortName clearName}}';
    const node=`... on Show {${fields}} ... on Movie {${fields}}`;
    const byId=target.startsWith('t');
    const query=byId?`query { node(id:${JSON.stringify(target)}){${node}} }`:`query { urlV2(fullPath:${JSON.stringify(target)}){node{${node}}} }`;
@@ -36,7 +36,7 @@ export async function getWatchlistCatalog(target:string):Promise<CatalogResult>{
    result={status:'ok',attemptedAt,checkedAt:new Date().toISOString(),id:found.id,title:content.title,type:found.id.startsWith('ts')?'series':'movie',year:content.originalReleaseYear,
     url:content.fullPath?'https://www.justwatch.com'+content.fullPath:undefined,
     poster:posterPath?secureOfferUrl('https://images.justwatch.com'+posterPath):undefined,imdbId,
-    rating:mediaRating(content.scoring?.imdbScore,'IMDb',imdbId?'https://www.imdb.com/title/'+imdbId+'/':undefined),services:summarizeOffers(found.offers)};
+    rating:mediaRating(content.scoring?.imdbScore,'IMDb',imdbId?'https://www.imdb.com/title/'+imdbId+'/':undefined,content.scoring?.imdbVotes),services:summarizeOffers(found.offers)};
   }catch{
    result=old?.checkedAt?{...old,status:'stale',attemptedAt,error:'Aktualisierung fehlgeschlagen. Letzter geprüfter Stand.'}:{status:'error',checkedAt:null,attemptedAt,error:'Verfügbarkeit gerade nicht prüfbar.'};
   }

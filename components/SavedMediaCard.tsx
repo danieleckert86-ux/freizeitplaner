@@ -10,9 +10,10 @@ import MediaTrailerButton from './MediaTrailerButton';
 
 function SavedRating({rating,loading}:{rating?:MediaRating;loading:boolean}){
  if(!rating)return <span className="rating-missing">{loading?'Bewertung wird geladen …':'Bewertung derzeit nicht verfügbar'}</span>;
+ const count=rating.votes===undefined?'Anzahl derzeit nicht verfügbar':rating.votes.toLocaleString('de-DE')+' Bewertungen';
  const value=<><b>{rating.value.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})}</b><span>/ 10<br/>{rating.source}</span></>;
- return rating.url?<a className="mp-rating" href={rating.url} target="_blank" rel="noopener noreferrer">{value}</a>
-  :<span className="mp-rating">{value}</span>;
+ return <>{rating.url?<a className="mp-rating" href={rating.url} target="_blank" rel="noopener noreferrer">{value}</a>
+  :<span className="mp-rating">{value}</span>}<span className="rating-note">{count}</span></>;
 }
 
 
@@ -34,7 +35,7 @@ export default function SavedMediaCard({entry,date,complete,remove,openCinema,re
  },[]);
 
  useEffect(()=>{
-  if(!near||(entry.rating&&entry.trailer)||(entry.source==='cinema'&&!date)||(entry.source==='streaming'&&entry.provider==='rtl'))return;
+  if(!near||(entry.rating?.votes!==undefined&&entry.trailer)||(entry.source==='cinema'&&!date)||(entry.source==='streaming'&&entry.provider==='rtl'))return;
   const attempt=date??entry.key;
   if(attempted.current.has(attempt))return;
   attempted.current.add(attempt);

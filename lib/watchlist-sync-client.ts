@@ -1,4 +1,4 @@
-import {WATCHLIST_KEY,readWatchlist,type WatchlistEntry,type WatchlistMetadata} from './media-watchlist.ts';
+import {missingWatchlistMetadata,WATCHLIST_KEY,readWatchlist,type WatchlistEntry,type WatchlistMetadata} from './media-watchlist.ts';
 import {applyWatchlistOperations,emptySharedWatchlist,type SharedWatchlist,type WatchlistOperation} from './shared-watchlist.ts';
 
 export const SYNC_OUTBOX_KEY=WATCHLIST_KEY+':central-outbox:v2';
@@ -53,7 +53,7 @@ export class WatchlistSyncClient{
  }
  complete(key:string,details:WatchlistMetadata){
   const entry=this.entries.find(item=>item.key===key);if(!entry)return;
-  const missing=Object.fromEntries(Object.entries(details).filter(([field,value])=>value!==undefined&&entry[field as keyof WatchlistMetadata]===undefined));
+  const missing=missingWatchlistMetadata(entry,details);
   if(Object.keys(missing).length)this.queue({type:'complete',key,details:missing});
  }
  sync():Promise<void>{

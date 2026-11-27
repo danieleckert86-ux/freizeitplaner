@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {displayPoolHours} from '../lib/swimming-display.ts';
+import type {PoolData} from '../lib/swimming.ts';
+const data:PoolData={weekly:[{day:'Mo',value:'geschlossen'},{day:'Di',value:'08:00 – 21:00 Uhr'},{day:'So',value:'08:00 – 19:00 Uhr'}],daily:[{date:'2026-11-17',value:'geschlossen'}],saunaWeekly:[{day:'Di',value:'09:00 – 22:00 Uhr Damensauna'}],saunaDaily:[],notices:[]};
+test('swim display: dated closure overrides the regular Tuesday opening',()=>assert.deepEqual(displayPoolHours(data,'2026-11-17'),{value:'geschlossen',basis:'dated'}));
+test('swim display: later dates use the matching weekday, explicitly labelled regular',()=>{assert.equal(displayPoolHours(data,'2026-11-15').value,'08:00 – 19:00 Uhr');assert.equal(displayPoolHours(data,'2026-11-15').basis,'regular');assert.match(displayPoolHours(data,'2026-11-15').note!,/Feiertage/);});
+test('swim display: sauna schedule is independent, including women-only Tuesday',()=>{assert.match(displayPoolHours(data,'2026-11-17',true).value!,/Damensauna/);assert.equal(displayPoolHours(data,'2026-11-17',true).basis,'regular');});
+test('swim display: seasonal closure on one date never becomes a whole-week closure',()=>assert.deepEqual(displayPoolHours({...data,weekly:[],daily:[{date:'2026-11-13',value:'geschlossen'}]},'2026-11-15'),{value:null,basis:'unknown'}));
+test('swim display: conflicting Monday remains unknown until a dated source resolves it',()=>{const d={...data,earlySwimming:'Frühschwimmen ab 06:30 Uhr'};assert.equal(displayPoolHours(d,'2026-11-16').basis,'unknown');assert.equal(displayPoolHours({...d,daily:[{date:'2026-11-16',value:'06:30 – 08:00 Uhr'}]},'2026-11-16').basis,'dated');});
+test('swim display: invalid dates and unavailable data do not invent opening times',()=>{for(const day of ['2026-02-30','x','2026-13-13'])assert.equal(displayPoolHours(data,day).basis,'unknown');assert.equal(displayPoolHours(null,'2026-11-15').value,null);});

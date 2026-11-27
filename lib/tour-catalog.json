@@ -1,0 +1,789 @@
+[
+  {
+    "id": "schoenkahler",
+    "kind": "hike",
+    "title": "Schönkahler",
+    "url": "https://www.allgaeu.de/touren/wanderung-zum-gipfel-des-schoenkahlers-1",
+    "distance": 10.03,
+    "uphill": 684,
+    "minutes": 225,
+    "start": "Wanderparkplatz Achtal bei Pfronten",
+    "line": [
+      "Achtal → Wald und Weideflächen",
+      "Anstieg zum Wiesengipfel Schönkahler",
+      "Auf der Originalroute zurück"
+    ],
+    "tip": "Ruhiger Wiesengipfel mit Blick auf die Tannheimer Berge.",
+    "ground": "Wald- und Wiesenpfade; stellenweise steil. Trittsicherheit erforderlich.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 95,
+      "max": 115,
+      "destination": "Wanderparkplatz Achtal bei Pfronten"
+    },
+    "source": "allgaeu.de",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "cable": "Keine Gipfelbahn",
+    "views": "Weites Alpenpanorama",
+    "variety": "Wald, Weiden und offener Gipfel",
+    "refreshment": "Brotzeit mitnehmen",
+    "season": "Sommer"
+  },
+  {
+    "id": "brunnenkopfhaeuser",
+    "kind": "hike",
+    "title": "Brunnenkopfhäuser",
+    "url": "https://www.naturpark-ammergauer-alpen.de/tour/huettenwanderung-brunnenkopfhaeuser",
+    "distance": 9.66,
+    "uphill": 662,
+    "minutes": 230,
+    "start": "Parkplatz Schloss Linderhof",
+    "line": [
+      "Linderhof → beschilderter Hüttenweg",
+      "Durch Bergwald zu den Brunnenkopfhäusern",
+      "Auf dem Hüttenweg zurück"
+    ],
+    "tip": "Hüttenterrasse vor großer Bergkulisse.",
+    "ground": "Bis zur Hütte bleiben. Der anspruchsvollere Gipfelanstieg zum Brunnenkopf gehört nicht dazu.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Parkplatz Schloss Linderhof"
+    },
+    "source": "naturpark-ammergauer-alpen.de",
+    "region": "Ammergauer Alpen",
+    "image": "",
+    "credit": "",
+    "cable": "Keine Gipfelbahn",
+    "views": "Bergpanorama an der Hütte",
+    "variety": "Überwiegend Wald, oben Bergwiesen",
+    "refreshment": "Brunnenkopfhäuser · saisonal",
+    "season": "Sommer"
+  },
+  {
+    "id": "hochschergen",
+    "kind": "hike",
+    "title": "Hochschergen",
+    "url": "https://www.gipfelbuch.online/wanderung-hochschergen-von-parkplatz-unternogg-saulgrub/",
+    "distance": 10.1,
+    "uphill": 570,
+    "minutes": 220,
+    "start": "Parkplatz Unternogg bei Saulgrub",
+    "line": [
+      "Unternogg → Forstweg zum Schergenkopf",
+      "Über Waldpfade auf den Hochschergen",
+      "Auf dem Originalweg zurück"
+    ],
+    "tip": "Ruhiger Waldberg mit Gipfelwiese.",
+    "ground": "Teilweise steiler, undeutlicher Waldpfad. Keine Gratverlängerung.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 75,
+      "max": 95,
+      "destination": "Parkplatz Unternogg bei Saulgrub"
+    },
+    "source": "gipfelbuch.online",
+    "region": "Ammergauer Alpen",
+    "image": "",
+    "credit": "",
+    "cable": "Keine Gipfelbahn",
+    "views": "Blick ins Alpenvorland",
+    "variety": "Viel Wald und Forstweg",
+    "refreshment": "Keine Hütte am Gipfel",
+    "season": "Sommer"
+  },
+  {
+    "id": "bleick",
+    "kind": "hike",
+    "title": "Hohe & Niederbleick",
+    "url": "https://www.zugspitz-region.de/tour/bergtour-hohe-bleick",
+    "distance": 14.59,
+    "uphill": 794,
+    "minutes": 360,
+    "start": "Parkplatz Unternogg bei Saulgrub",
+    "line": [
+      "Unternogg → Halbammertal",
+      "Anstieg über die Niederbleick zur Hohen Bleick",
+      "Auf dem Aufstiegsweg zurück"
+    ],
+    "tip": "Lange Waldtour mit Aussicht an der Niederbleick.",
+    "ground": "Keine Gratvariante Richtung Wildsteig. Lange Tour mit konditionellem Anspruch.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 75,
+      "max": 95,
+      "destination": "Parkplatz Unternogg bei Saulgrub"
+    },
+    "source": "zugspitz-region.de",
+    "region": "Ammergauer Alpen",
+    "image": "",
+    "credit": "",
+    "cable": "Keine Gipfelbahn",
+    "views": "Panorama an der Niederbleick",
+    "variety": "Überwiegend Waldwege",
+    "refreshment": "Brotzeit mitnehmen",
+    "season": "Sommer"
+  },
+  {
+    "id": "edelsberg-gipfel",
+    "kind": "hike",
+    "title": "Edelsberggipfel ab Vilstal",
+    "url": "https://www.allgaeu.de/touren/wanderung-zum-gipfel-des-edelsbergs-ueber-edelsberghuette-und-fichtelhuette",
+    "distance": 9.14,
+    "uphill": 730,
+    "minutes": 225,
+    "start": "Vilstal P2 · Schochersäge",
+    "line": [
+      "Vilstal → Edelsberghütte",
+      "Über Waldwege und Fichtelhütte zum Edelsberg",
+      "Auf der Originalroute zurück"
+    ],
+    "tip": "Almwiesen, Hütten und Gipfelblick ins Allgäu.",
+    "ground": "Steilere Wald- und Bergpfade; Trittsicherheit erforderlich.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 90,
+      "max": 110,
+      "destination": "Vilstal P2 · Schochersäge"
+    },
+    "source": "allgaeu.de",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "cable": "Alpspitzbahn am Nachbarberg",
+    "views": "Weites Alpenpanorama",
+    "variety": "Wald, Almen und Gipfel",
+    "refreshment": "Edelsberghütte · Öffnung prüfen",
+    "season": "Sommer"
+  },
+  {
+    "id": "wertacher-spieser",
+    "kind": "hike",
+    "title": "Wertacher Hörnle & Spieser",
+    "url": "https://www.allgaeu.de/touren/bergwanderung-ueber-das-wertacher-hoernle-und-den-spiesser",
+    "distance": 11.02,
+    "uphill": 782,
+    "minutes": 300,
+    "start": "Parkplatz Untergschwend",
+    "line": [
+      "Untergschwend → Buchelalpe → Hörnlesee",
+      "Wertacher Hörnle → Moorgebiet → Spieser",
+      "Hirschalpe → Steinpasssattel → Parkplatz"
+    ],
+    "tip": "Hörnlesee, Alpweiden und zwei Aussichtsgipfel.",
+    "ground": "Offiziell schwer. Nasse, schmierige Passagen; für ausgeprägte Höhenangst nur bedingt geeignet. Spiesergipfel umgehbar.",
+    "level": "Schwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Parkplatz Untergschwend"
+    },
+    "source": "allgaeu.de",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "notice": "Höhenangst: Wegverlauf vorab gemeinsam prüfen.",
+    "cable": "Schlepplifte im unteren Bereich",
+    "views": "Sehr gutes Alpenpanorama",
+    "variety": "Sehr abwechslungsreich",
+    "refreshment": "Buchelalpe / Hirschalpe",
+    "season": "Sommer"
+  },
+  {
+    "id": "puerschling-winter",
+    "kind": "hike",
+    "title": "Pürschlinghaus · Wintertour",
+    "url": "https://www.naturpark-ammergauer-alpen.de/tour/winterwanderung-puerschlinghaus",
+    "distance": 10.56,
+    "uphill": 680,
+    "minutes": 270,
+    "start": "Pürschling-Parkplatz Unterammergau",
+    "line": [
+      "Unterammergau → Forstweg",
+      "An Josephskapelle vorbei zum Pürschlinghaus",
+      "Über die ausgewiesene Winterroute zurück"
+    ],
+    "tip": "Winterwald und Aussicht am August-Schuster-Haus.",
+    "ground": "Winterroute; nicht durch die Schleifmühlklamm. Ungesicherte alpine Winterbedingungen und lawinengefährdete Hangquerung.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 85,
+      "max": 105,
+      "destination": "Pürschling-Parkplatz Unterammergau"
+    },
+    "source": "naturpark-ammergauer-alpen.de",
+    "region": "Ammergauer Alpen",
+    "image": "",
+    "credit": "",
+    "season": "Winter",
+    "notice": "Lawinenlage und aktuelle Wegverhältnisse vorab prüfen. Keine geräumte Spazierstrecke.",
+    "cable": "Keine Gipfelbahn",
+    "views": "Bergpanorama im oberen Abschnitt",
+    "variety": "Wald, Kapelle und Hütte",
+    "refreshment": "August-Schuster-Haus · Öffnung prüfen"
+  },
+  {
+    "id": "edelsberg-winter",
+    "kind": "hike",
+    "title": "Jungholz–Edelsberg · Wintertour",
+    "url": "https://www.tannheimertal.com/de/winterwanderung-von-jungholz-auf-den-edelsberg-t8168",
+    "distance": 10.68,
+    "uphill": 570,
+    "minutes": 270,
+    "start": "Kirche / Liftparkplatz Jungholz",
+    "line": [
+      "Jungholz → beschilderter Winterweg",
+      "Anstieg zum Edelsberggipfel",
+      "Auf gleichem Weg nach Jungholz zurück"
+    ],
+    "tip": "Winterlandschaft und weiter Gipfelblick.",
+    "ground": "Vollständige Gipfelroute nur bei passenden Schnee- und Wegeverhältnissen.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 95,
+      "max": 115,
+      "destination": "Kirche / Liftparkplatz Jungholz"
+    },
+    "source": "tannheimertal.com",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "season": "Winter",
+    "note": "Quelle: 5,34 km und 569 Hm einfache Strecke zum Gipfel. Für Hin- und Rückweg ist nur die Länge verdoppelt; Gehzeit geschätzt.",
+    "cable": "Skilifte Jungholz; Alpspitzbahn am Nachbarberg",
+    "views": "Weites Alpenpanorama",
+    "variety": "Winterwald und offene Flächen",
+    "refreshment": "Hütten unterwegs · Öffnung prüfen"
+  },
+  {
+    "id": "hoellschlucht",
+    "kind": "hike",
+    "title": "Höllschlucht & Edelsberg",
+    "url": "https://www.komoot.com/de-de/smarttour/983252/",
+    "distance": 10.7,
+    "uphill": 710,
+    "minutes": 258,
+    "start": "Waldseilgarten Pfronten-Kappel",
+    "line": [
+      "Kappel → Höllschlucht und Stufenfälle",
+      "Über Kappeler Alp ins Edelsberggebiet",
+      "Auf der Originalrunde zurück"
+    ],
+    "tip": "Wasserfälle, Schlucht, Hütten und Aussichtspunkte.",
+    "ground": "Steile Schluchtpfade, nasse Stufen und Wurzeln. Bei Nässe oder Höhenangst kritisch.",
+    "level": "Mittelschwere Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 85,
+      "max": 105,
+      "destination": "Waldseilgarten Pfronten-Kappel"
+    },
+    "source": "komoot.com",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "season": "Sommer",
+    "notice": "Für Eva nur nach gemeinsamer Prüfung der Schluchtwege.",
+    "cable": "Ja, Alpspitzbahn im Tourengebiet",
+    "views": "Sehr gute Berg- und Talblicke",
+    "variety": "Sehr abwechslungsreich · Klamm",
+    "refreshment": "Kappeler Alp / Hündeleskopfhütte"
+  },
+  {
+    "id": "starzlachklamm",
+    "kind": "hike",
+    "title": "Starzlachklamm & Grüntenhaus",
+    "url": "https://www.ich-geh-wandern.de/rundtour-durch-die-starzlachklamm-zum-gr%C3%BCntenhaus-sonthofen",
+    "distance": 11.41,
+    "uphill": 832,
+    "minutes": 285,
+    "start": "Klammparkplatz Winkel bei Sonthofen",
+    "line": [
+      "Winkel → Starzlachklamm",
+      "Anstieg zum Grüntenhaus ohne Grüntengipfel",
+      "Durch das Wustbachtal zurück"
+    ],
+    "tip": "Wasserfall, enge Klamm und Bergwiesen am Grünten.",
+    "ground": "Schmale Stege und Klammwege über dem Wasser. Für ausgeprägte Höhenangst eher ungeeignet.",
+    "level": "Anspruchsvolle Bergwanderung",
+    "access": "Start am angegebenen Wanderparkplatz; Parkregelung vor Ort beachten.",
+    "drive": {
+      "min": 105,
+      "max": 120,
+      "destination": "Klammparkplatz Winkel bei Sonthofen"
+    },
+    "source": "ich-geh-wandern.de",
+    "region": "Allgäu",
+    "image": "",
+    "credit": "",
+    "season": "Sommer",
+    "notice": "Höhenangst: vorerst zurückstellen. Klamm saisonal geöffnet, Eintritt.",
+    "cable": "Keine öffentliche Ausflugsbahn auf der Route",
+    "views": "Alpenblick am Grüntenhaus",
+    "variety": "Sehr abwechslungsreich · Klamm",
+    "refreshment": "Grüntenhaus · Öffnung prüfen"
+  },
+  {
+    "id": "firstalm",
+    "kind": "sled",
+    "title": "Obere Firstalm · Spitzingsee",
+    "url": "https://firstalm.de/aktivitaeten",
+    "distance": 2.5,
+    "uphill": 250,
+    "minutes": 50,
+    "start": "Parkplatz Spitzingsattel",
+    "drive": {
+      "min": 105,
+      "max": 120,
+      "destination": "Parkplatz Spitzingsattel"
+    },
+    "level": "Leicht",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Parkplatz Spitzingsattel → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Gleichmäßige Abfahrt und gemütliche Hütte; bei Betrieb abends beleuchtet.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "firstalm.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Obere Firstalm · Verleih an der Hütte",
+      "url": "https://firstalm.de/aktivitaeten",
+      "location": "An der Hütte"
+    },
+    "lift": "Kein Lift nötig",
+    "refreshment": "Obere Firstalm",
+    "season": "Winter",
+    "region": "Spitzingsee",
+    "distanceLabel": "Abfahrt"
+  },
+  {
+    "id": "huendeleskopf-rodel",
+    "kind": "sled",
+    "title": "Hündeleskopfhütte",
+    "url": "https://www.pfronten.de/aktiv/winterurlaub-im-allgaeu/rodeln/",
+    "distance": 2,
+    "uphill": 250,
+    "minutes": 45,
+    "start": "Wanderparkplatz Pfronten-Kappel",
+    "drive": {
+      "min": 85,
+      "max": 105,
+      "destination": "Wanderparkplatz Pfronten-Kappel"
+    },
+    "level": "Leicht bis mittel",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Wanderparkplatz Pfronten-Kappel → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Kurzer Aufstieg, vegetarische Einkehr und Rodelabfahrt.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "pfronten.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Hündeleskopfhütte · begrenzter Bestand, vorher anfragen",
+      "url": "https://huendeleskopfhuette.de/kontakt/",
+      "location": "An der Hütte"
+    },
+    "lift": "Kein Lift",
+    "refreshment": "Hündeleskopfhütte · vegetarisch/vegan",
+    "season": "Winter",
+    "region": "Allgäu",
+    "distanceLabel": "Abfahrt"
+  },
+  {
+    "id": "stubental",
+    "kind": "sled",
+    "title": "Alpe Stubental",
+    "url": "https://www.allgaeu.de/touren/rodelbahn-alpe-stubental",
+    "distance": 1.97,
+    "uphill": 148,
+    "minutes": 40,
+    "start": "Parkplatz Langenschwand, Jungholz",
+    "drive": {
+      "min": 95,
+      "max": 115,
+      "destination": "Parkplatz Langenschwand, Jungholz"
+    },
+    "level": "Mittel",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Parkplatz Langenschwand, Jungholz → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Kurze Naturrodelbahn mit überschaubarem Aufstieg.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "allgaeu.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Alpe Stubental · Verfügbarkeit vorher abklären",
+      "url": "https://www.alpestubental.com/",
+      "location": "An der Alpe"
+    },
+    "lift": "Kein Lift",
+    "refreshment": "Alpe Stubental",
+    "season": "Winter",
+    "region": "Allgäu",
+    "distanceLabel": "Abfahrt"
+  },
+  {
+    "id": "reiseralm",
+    "kind": "sled",
+    "title": "Reiseralm · Lenggries",
+    "url": "https://www.lenggries.de/touren/rodelbahn-an-der-reiseralm",
+    "distance": 1.6,
+    "uphill": 200,
+    "minutes": 40,
+    "start": "Brauneck-Parkplatz Lenggries",
+    "drive": {
+      "min": 95,
+      "max": 115,
+      "destination": "Brauneck-Parkplatz Lenggries"
+    },
+    "level": "Leicht",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Brauneck-Parkplatz Lenggries → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Unkomplizierte kurze Hüttentour.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "lenggries.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Skischule Isarwinkel an der Brauneckbahn",
+      "url": "https://www.lenggries.de/touren/rodelbahn-an-der-reiseralm",
+      "location": "Am Start"
+    },
+    "lift": "Kein Lift nötig",
+    "refreshment": "Reiseralm",
+    "season": "Winter",
+    "region": "Lenggries",
+    "distanceLabel": "Abfahrt"
+  },
+  {
+    "id": "milchhaeusl",
+    "kind": "sled",
+    "title": "Milchhäusl · Lenggries",
+    "url": "https://www.lenggries.de/touren/rodelbahn-am-milchhaeusl",
+    "distance": 1.5,
+    "uphill": 120,
+    "minutes": 30,
+    "start": "Draxllift, Lenggries-Wegscheid",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Draxllift, Lenggries-Wegscheid"
+    },
+    "level": "Leicht",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Draxllift, Lenggries-Wegscheid → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Kurze Rodelrunde mit Einkehr.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "lenggries.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Skischule Lenggries am Draxllift",
+      "url": "https://www.lenggries.de/touren/rodelbahn-am-milchhaeusl",
+      "location": "Am Start"
+    },
+    "lift": "Kein Sessellift nötig",
+    "refreshment": "Milchhäusl",
+    "season": "Winter",
+    "region": "Lenggries",
+    "distanceLabel": "Abfahrt",
+    "note": "Quellentext nennt ca. 1,5 km; der hinterlegte Tourentrack 1,06 km. Angegebene Länge ist daher ein ungefährer Planungswert."
+  },
+  {
+    "id": "hirschberg-rodel",
+    "kind": "sled",
+    "title": "Hirschberg · Scharling",
+    "url": "https://www.tegernsee.com/a-naturrodelbahn-hirschberg",
+    "distance": 5,
+    "uphill": 600,
+    "minutes": 110,
+    "start": "Scharling · Hirschberglifte",
+    "drive": {
+      "min": 105,
+      "max": 120,
+      "destination": "Scharling · Hirschberglifte"
+    },
+    "level": "Anspruchsvoll",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Scharling · Hirschberglifte → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Lange, sportliche Naturrodelstrecke.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "tegernsee.com",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Skischule Tegernsee an den Hirschbergliften",
+      "url": "https://www.tegernsee.com/a-naturrodelbahn-hirschberg",
+      "location": "Am Start"
+    },
+    "lift": "Kein Lift",
+    "refreshment": "Hirschberghaus nur mit zusätzlichem Fußweg",
+    "season": "Winter",
+    "region": "Tegernsee",
+    "distanceLabel": "Abfahrt"
+  },
+  {
+    "id": "wallberg",
+    "kind": "sled",
+    "title": "Wallberg",
+    "url": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+    "distance": 6.5,
+    "uphill": 825,
+    "minutes": 0,
+    "start": "Talstation Wallbergbahn, Rottach-Egern",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Talstation Wallbergbahn, Rottach-Egern"
+    },
+    "level": "Anspruchsvoll",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Mit der Wallbergbahn zur Bergstation",
+      "Start der freigegebenen Rodelbahn an der Bergstation",
+      "Über Wallbergmoosalm zur Talstation"
+    ],
+    "tip": "Sehr lange, steile Abfahrt. Für geübte Rodler.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "wallbergbahn.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Rodelverleih an der Talstation",
+      "url": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+      "location": "Am Start"
+    },
+    "lift": "Gondel · kein Sessellift",
+    "refreshment": "Panoramarestaurant / Wallbergmoosalm",
+    "season": "Winter",
+    "region": "Tegernsee",
+    "distanceLabel": "Abfahrt",
+    "ascentLabel": "Gondelauffahrt"
+  },
+  {
+    "id": "eschach",
+    "kind": "sled",
+    "title": "Eschach · bei Kempten",
+    "url": "https://www.schwaerzenlifte.de/rodeln-allgaeu",
+    "minutes": 0,
+    "start": "Schwärzenlifte, Eschach 114a, Buchenberg",
+    "drive": {
+      "min": 85,
+      "max": 105,
+      "destination": "Schwärzenlifte, Eschach 114a, Buchenberg"
+    },
+    "level": "Einsteiger / Rodelanlage",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Verleih und Rodelticket am Skigebiet",
+      "Mit dem Förderband zum Rodelbereich",
+      "Nur auf den ausgewiesenen Rodelbahnen abfahren; Aufstieg auf der Piste verboten"
+    ],
+    "tip": "Mehrere kurze Abfahrten statt Bergwanderung. Förderbandticket erforderlich.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "schwaerzenlifte.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Direkt am Skigebiet / Deine Skischule Eschach",
+      "url": "https://www.eschach.com/verleih_rodeln/rodeln.htm",
+      "location": "Am Start"
+    },
+    "lift": "Förderband · kein Sessellift",
+    "refreshment": "Gletscheralp im Skigebiet",
+    "season": "Winter",
+    "region": "Kempten",
+    "distanceLabel": "Abfahrt",
+    "ascentLabel": "Förderband",
+    "note": "Der Betreiber veröffentlicht keine verlässlich bezifferte Routenlänge oder Höhendifferenz. Deshalb keine erfundenen Strecken- oder Profildaten.",
+    "notice": "Rodelanlage mit Förderband. Keine veröffentlichte Einzelstrecke oder Höhenprofil; Aufstieg zu Fuß auf der Piste verboten."
+  },
+  {
+    "id": "hornbahn",
+    "kind": "sled",
+    "title": "Hornbahn · blaue Rodelbahn",
+    "url": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+    "distance": 3.5,
+    "minutes": 0,
+    "start": "Hornbahn Talstation, Bad Hindelang",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Hornbahn Talstation, Bad Hindelang"
+    },
+    "level": "Leicht bis mittel",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Verleih an der Talstation",
+      "Mit der Hornbahn zum oberen Start",
+      "Nur auf der freigegebenen blauen Rodelbahn zurück"
+    ],
+    "tip": "Blaue Bahn als gemäßigtere Alternative zur kurvenreichen gelben Bahn.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "hornbahn-hindelang.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Rodelverleih an der Hornbahn-Talstation",
+      "url": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+      "location": "Am Start"
+    },
+    "lift": "Gondel · kein Sessellift",
+    "refreshment": "Berggasthaus am Imberger Horn",
+    "season": "Winter",
+    "region": "Allgäu / Richtung Kempten",
+    "distanceLabel": "Abfahrt",
+    "ascentLabel": "Gondelauffahrt",
+    "uphill": 535
+  },
+  {
+    "id": "eckbauer",
+    "kind": "sled",
+    "title": "Eckbauer · Garmisch",
+    "url": "https://www.rodelfuehrer.de/rodelbahnen-alpen/rodeltour/97-garmisch-partenkirchen-garmisch-eckbauer",
+    "distance": 3.5,
+    "uphill": 500,
+    "minutes": 90,
+    "start": "Eckbauerbahn, Olympiastadion Garmisch-Partenkirchen",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Eckbauerbahn, Olympiastadion Garmisch-Partenkirchen"
+    },
+    "level": "Anspruchsvoll",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Eckbauerbahn, Olympiastadion Garmisch-Partenkirchen → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Rasante Abfahrt mit steilen Abschnitten und Seitengefälle.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "rodelfuehrer.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "Tal- und Bergstation Eckbauerbahn · Schlitten / Racer",
+      "url": "https://www.eckbauerbahn.de/wp-content/uploads/2024/12/EBB24_FALTFLYER_WINTER_D_A6_WEB_kl_RZ.pdf",
+      "location": "Am Start"
+    },
+    "lift": "Gondel optional · kein Sessellift",
+    "refreshment": "Berggasthof Eckbauer",
+    "season": "Winter",
+    "region": "Garmisch",
+    "distanceLabel": "Abfahrt",
+    "note": "Verleih im Betreiber-Winterflyer bestätigt; aktuellen Betrieb und freigegebenen Streckenverlauf vor Anfahrt prüfen."
+  },
+  {
+    "id": "tannenhuette",
+    "kind": "sled",
+    "title": "Tannenhütte · Garmisch",
+    "url": "https://gapa-tourismus.de/de/Winter/Wintersport/Abseits%20der%20Piste",
+    "distance": 2.9,
+    "uphill": 350,
+    "minutes": 60,
+    "start": "Wankbahn-Parkplatz / Partenkirchen",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Wankbahn-Parkplatz / Partenkirchen"
+    },
+    "level": "Leicht bis mittel",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Wankbahn-Parkplatz / Partenkirchen → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Winterwald und Hütteneinkehr am Wank.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "gapa-tourismus.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "AlpenSport Total, Marienplatz 18, Garmisch · vor dem Aufstieg abholen",
+      "url": "https://www.skischule-alpensporttotal.de/verleih-preise/",
+      "location": "Im Ort · nicht an der Hütte"
+    },
+    "lift": "Kein Lift",
+    "refreshment": "Tannenhütte",
+    "season": "Winter",
+    "region": "Garmisch",
+    "distanceLabel": "Abfahrt",
+    "notice": "Leihschlitten bei AlpenSport Total im Ort abholen; Bestand und Öffnung vorab bestätigen.",
+    "note": "Die Hängebrücke kann bei Höhenangst problematisch sein. Vorab den aktuellen Zufahrtsweg ohne Brückenabstecher mit der Hütte klären."
+  },
+  {
+    "id": "st-martin",
+    "kind": "sled",
+    "title": "St. Martin am Grasberg",
+    "url": "https://gapa-tourismus.de/de/Winter/Wintersport/Abseits%20der%20Piste",
+    "distance": 1.6,
+    "uphill": 320,
+    "minutes": 60,
+    "start": "Bayernhalle / Kramerplateau, Garmisch",
+    "drive": {
+      "min": 100,
+      "max": 120,
+      "destination": "Bayernhalle / Kramerplateau, Garmisch"
+    },
+    "level": "Mittel bis schwierig",
+    "access": "Auto zum angegebenen Start; Verleih vorab bestätigen.",
+    "line": [
+      "Bayernhalle / Kramerplateau, Garmisch → ausgeschilderter Aufstieg / Bahn",
+      "Am oberen Start wenden",
+      "Auf der freigegebenen Rodelstrecke ins Tal"
+    ],
+    "tip": "Kurzer, aber sportlicher Hüttenanstieg und steilere Abfahrt.",
+    "ground": "Naturrodelbahn: nur bei ausdrücklicher Freigabe und geeigneter Schneelage. Auf Gegenverkehr achten.",
+    "source": "gapa-tourismus.de",
+    "image": "",
+    "credit": "",
+    "rental": {
+      "place": "AlpenSport Total, Marienplatz 18, Garmisch · vor dem Aufstieg abholen",
+      "url": "https://www.skischule-alpensporttotal.de/verleih-preise/",
+      "location": "Im Ort · nicht an der Hütte"
+    },
+    "lift": "Kein Lift",
+    "refreshment": "Berggaststätte St. Martin",
+    "season": "Winter",
+    "region": "Garmisch",
+    "distanceLabel": "Abfahrt",
+    "notice": "Leihschlitten bei AlpenSport Total im Ort abholen; Bestand und Öffnung vorab bestätigen. Steile Stücke und kreuzende Spazierwege."
+  }
+]

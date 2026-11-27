@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": [
+    "fra1"
+  ],
+  "functions": {
+    "app/api/overview/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/cinema/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cinema/film/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/events/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/swimming/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/flea-markets/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/kayak/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/weather/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/bees/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/weather/radar/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/events/categories/route.ts": {
+      "maxDuration": 120
+    }
+  }
+}

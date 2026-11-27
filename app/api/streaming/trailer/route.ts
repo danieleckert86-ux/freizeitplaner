@@ -1,0 +1,4 @@
+import {getStreamingWeek,streamingProvider} from '../../../../lib/streaming';
+import {getStreamingTrailer} from '../../../../lib/streaming-trailer';
+export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=60;
+export async function GET(request:Request){const provider=streamingProvider(new URL(request.url).searchParams.get('provider'));if(!provider)return Response.json({error:'Unbekannter Streaming-Anbieter.'},{status:400});const id=new URL(request.url).searchParams.get('id')||'';if(!/^t[ms]\d{1,12}$/.test(id))return Response.json({error:'Ungültiger Titel.'},{status:400});const title=(await getStreamingWeek(provider)).titles.find(t=>t.id===id);if(!title)return Response.json({error:'Titel nicht in den Neuzugängen dieses Anbieters.'},{status:404});return Response.json(await getStreamingTrailer(title),{headers:{'Cache-Control':'private, no-store'}});}

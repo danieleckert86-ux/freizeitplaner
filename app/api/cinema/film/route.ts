@@ -1,0 +1,3 @@
+import {allowedDate,berlinDate,getProgram,getFilmDetails} from '../../../../lib/cinema';
+export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=60;
+export async function GET(request:Request){const p=new URL(request.url).searchParams,date=p.get('date')||berlinDate(),id=p.get('id')||'';if(!allowedDate(date)||!/^\d{1,12}$/.test(id))return Response.json({error:'Ungültiger Film oder Tag.'},{status:400});const program=await getProgram(date);const film=program.films.find(f=>f.id===id);if(!film)return Response.json({error:'Film nicht im abgerufenen Programm.'},{status:404});return Response.json(await getFilmDetails(film),{headers:{'Cache-Control':'private, no-store'}});}

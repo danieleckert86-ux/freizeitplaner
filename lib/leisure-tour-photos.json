@@ -1,0 +1,135 @@
+{
+  "schoenkahler": {
+    "image": "/images/tours/schoenkahler.webp",
+    "imageAlt": "Bergpanorama am Schönkahler",
+    "credit": "Bildquelle: Tannheimer Tal / Allgäu",
+    "imageSource": "https://www.allgaeu.de/touren/wanderung-zum-gipfel-des-schoenkahlers-1"
+  },
+  "brunnenkopfhaeuser": {
+    "image": "/images/tours/brunnenkopfhaeuser.webp",
+    "imageAlt": "Brunnenkopfhäuser in den Ammergauer Alpen",
+    "credit": "Bildquelle: Naturpark Ammergauer Alpen",
+    "imageSource": "https://www.naturpark-ammergauer-alpen.de/tour/huettenwanderung-brunnenkopfhaeuser"
+  },
+  "hochschergen": {
+    "image": "/images/tours/hochschergen.webp",
+    "imageAlt": "Gipfelkreuz auf dem Hochschergen im Schnee",
+    "credit": "Bildquelle: Gipfelbuch.online",
+    "imageSource": "https://www.gipfelbuch.online/wanderung-hochschergen-von-parkplatz-unternogg-saulgrub/"
+  },
+  "bleick": {
+    "image": "/images/tours/bleick.webp",
+    "imageAlt": "Aussicht an der Niederbleick",
+    "credit": "Bildquelle: Zugspitz Region",
+    "imageSource": "https://www.zugspitz-region.de/tour/bergtour-hohe-bleick"
+  },
+  "edelsberg-gipfel": {
+    "image": "/images/tours/edelsberg-gipfel.webp",
+    "imageAlt": "Bergwiesen am Edelsberg",
+    "credit": "Bildquelle: Pfronten Tourismus",
+    "imageSource": "https://www.allgaeu.de/touren/wanderung-zum-gipfel-des-edelsbergs-ueber-edelsberghuette-und-fichtelhuette"
+  },
+  "wertacher-spieser": {
+    "image": "/images/tours/wertacher-spieser.webp",
+    "imageAlt": "Blick vom Steinpasssattel in die Allgäuer Berge",
+    "credit": "Bildquelle: Tourist-Information Nesselwang",
+    "imageSource": "https://www.allgaeu.de/touren/bergwanderung-ueber-das-wertacher-hoernle-und-den-spiesser"
+  },
+  "puerschling-winter": {
+    "image": "/images/tours/puerschling-winter.webp",
+    "imageAlt": "Winterweg zum Pürschlinghaus",
+    "credit": "Bildquelle: Naturpark Ammergauer Alpen",
+    "imageSource": "https://www.naturpark-ammergauer-alpen.de/tour/winterwanderung-puerschlinghaus"
+  },
+  "edelsberg-winter": {
+    "image": "/images/tours/edelsberg-winter.webp",
+    "imageAlt": "Verschneiter Edelsberggipfel bei Jungholz",
+    "credit": "Bildquelle: Tannheimer Tal",
+    "imageSource": "https://www.tannheimertal.com/de/winterwanderung-von-jungholz-auf-den-edelsberg-t8168"
+  },
+  "hoellschlucht": {
+    "image": "/images/tours/hoellschlucht.webp",
+    "imageAlt": "Wasserfall in der Höllschlucht bei Pfronten",
+    "credit": "Bildquelle: Julian Knacker / Pfronten Tourismus",
+    "imageSource": "https://www.allgaeu.de/touren/hoellschlucht-wanderung"
+  },
+  "starzlachklamm": {
+    "image": "/images/tours/starzlachklamm.webp",
+    "imageAlt": "Steg durch die Starzlachklamm",
+    "credit": "Bildquelle: GPS Wanderatlas",
+    "imageSource": "https://www.ich-geh-wandern.de/rundtour-durch-die-starzlachklamm-zum-gr%C3%BCntenhaus-sonthofen"
+  },
+  "firstalm": {
+    "image": "/images/tours/firstalm.webp",
+    "imageAlt": "Obere Firstalm im Winter",
+    "credit": "Bildquelle: Rodelführer.de",
+    "imageSource": "https://www.rodelfuehrer.de/rodelbahnen-alpen/rodeltour/16-schliersee-spitzingsattel-obere-firstalm"
+  },
+  "huendeleskopf-rodel": {
+    "image": "/images/tours/huendeleskopf-rodel.webp",
+    "imageAlt": "Hündeleskopfhütte",
+    "credit": "Bildquelle: Hündeleskopfhütte",
+    "imageSource": "https://huendeleskopfhuette.de/"
+  },
+  "stubental": {
+    "image": "/images/tours/stubental.webp",
+    "imageAlt": "Rodelweg zur Alpe Stubental",
+    "credit": "Bildquelle: Tannheimer Tal",
+    "imageSource": "https://www.allgaeu.de/touren/rodelbahn-alpe-stubental"
+  },
+  "reiseralm": {
+    "image": "/images/tours/reiseralm.webp",
+    "imageAlt": "Reiseralm im Winter",
+    "credit": "Bildquelle: Tourismus Lenggries",
+    "imageSource": "https://www.lenggries.de/touren/winterwanderung-zur-reiseralm"
+  },
+  "milchhaeusl": {
+    "image": "/images/tours/milchhaeusl.webp",
+    "imageAlt": "Milchhäusl in Lenggries-Wegscheid",
+    "credit": "Bildquelle: Tourismus Lenggries",
+    "imageSource": "https://www.lenggries.de/staemme/milchhaeusl"
+  },
+  "hirschberg-rodel": {
+    "image": "/images/tours/hirschberg-rodel.webp",
+    "imageAlt": "Blick auf den Hirschberg bei Scharling mit Schnee am Gipfel",
+    "credit": "Bildquelle: H. Wessels / kraxl.de",
+    "imageSource": "https://www.kraxl.de/04/hirschberg04/pages/hirschberg04-001.htm"
+  },
+  "wallberg": {
+    "image": "/images/tours/wallberg.webp",
+    "imageAlt": "Winterlandschaft an der Wallbergbahn",
+    "credit": "Bildquelle: Wallbergbahn",
+    "imageSource": "https://www.wallbergbahn.de/de/die-rodelbahn.html"
+  },
+  "eschach": {
+    "image": "/images/tours/eschach.webp",
+    "imageAlt": "Rodelanlage mit Förderband in Eschach",
+    "credit": "Bildquelle: Schwärzenlifte Eschach",
+    "imageSource": "https://www.schwaerzenlifte.de/rodeln-allgaeu"
+  },
+  "hornbahn": {
+    "image": "/images/tours/hornbahn.webp",
+    "imageAlt": "Rodeln an der Hornbahn Hindelang",
+    "credit": "Bildquelle: Hornbahn Hindelang",
+    "imageSource": "https://www.hornbahn-hindelang.de/winter/"
+  },
+  "eckbauer": {
+    "image": "/images/tours/eckbauer.webp",
+    "imageAlt": "Rodelabfahrt am Eckbauer",
+    "credit": "Bildquelle: Gipfelbuch.online",
+    "imageSource": "https://www.gipfelbuch.online/eckbauer-rodeln-von-skistadion-garmisch-garmisch-partenkirchen/",
+    "imagePosition": "center 60%"
+  },
+  "tannenhuette": {
+    "image": "/images/tours/tannenhuette.webp",
+    "imageAlt": "Tannenhütte am Wank",
+    "credit": "Bildquelle: Tannenhütte",
+    "imageSource": "https://tannenhuette.de/"
+  },
+  "st-martin": {
+    "image": "/images/tours/st-martin.webp",
+    "imageAlt": "Aussicht an St. Martin am Grasberg",
+    "credit": "Bildquelle: Martinshütte am Grasberg",
+    "imageSource": "https://www.martinshuette-grasberg.de/"
+  }
+}

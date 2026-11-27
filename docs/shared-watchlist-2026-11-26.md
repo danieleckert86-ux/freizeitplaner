@@ -1,0 +1,11 @@
+# Gemeinsame Merkliste
+
+Die persönliche Merkliste wird zentral in dem bereits vorhandenen privaten Vercel-Blob-Speicher der App gespeichert. Der Zugriff erfolgt ausschließlich über die Vercel-geschützte Freizeitblick-App. Token und private Objekt-URLs werden nicht an Browser ausgegeben. POST-Anfragen verlangen JSON und denselben Origin; Vorschauen dürfen den persönlichen Datenbestand nicht verändern.
+
+Titel aus `freizeitblick:media-watchlist:v1` werden beim ersten Öffnen auf jedem Browser einmalig importiert. Vor dem Import wird der ursprüngliche Inhalt separat unter `:before-central:v2` gesichert. Vorhandene zentrale Einträge werden ergänzt, nicht durch eine vollständige Browserliste ersetzt. Ein bereits zentral entfernter Titel wird bei späteren Importen nicht wiederhergestellt. Explizites erneutes Merken bleibt möglich.
+
+Alle Änderungen werden als einzelne Operationen mit eindeutiger ID übertragen. Bedingte Schreibvorgänge anhand des starken Speicher-ETags (vor dem Datenabruf gelesen; komprimierte GET-Antworten können schwache HTTP-ETags haben) verhindern verlorene gleichzeitige Änderungen; ein Konflikt liest den aktuellen Stand erneut. Bereits bestätigte Operationen sind idempotent. Browser behalten eine lokale Lesekopie und eine ausstehende Änderungsliste für Offline-Nutzung und erneute Versuche. Sichtbare Seiten synchronisieren alle 20 Sekunden sowie bei Fensterfokus, Wiederherstellung der Verbindung und Wechsel zurück in die App. Die Synchronisierung kann auch über „Aktualisieren“ angestoßen werden.
+
+Die App verwendet eine gemeinsame persönliche Liste innerhalb ihres bestehenden privaten Zugangs. Die Browser müssen dieselbe App-Adresse verwenden. Automatischer Import kann nur die Daten des jeweils geöffneten Browsers und Origins lesen; deshalb muss jeder Browser mit bisherigen Titeln einmal geöffnet werden. Bereits gelöschte Browserdaten oder Daten eines anderen Origins werden nicht automatisch gefunden.
+
+Validierung: Tests mit zwei unabhängigen Browserspeichern, gemeinsamen Ergänzungen/Entfernungen, Import eines veralteten dritten Geräts, Offline-Neustart, konkurrierenden Schreibvorgängen, wiederholten Requests, ungültigen Eingaben und beschädigten lokalen Daten. Tatsächliches Schreiben und anschließendes Lesen der neun Empfehlungen im privaten Speicher geprüft.

@@ -4,7 +4,7 @@ import {myServices,validCatalogTarget} from '../lib/watchlist-availability';
 import type {CatalogResult} from '../lib/watchlist-catalog';
 import type {WatchlistEntry} from '../lib/media-watchlist';
 
-export default function SavedMediaAvailability({entry,refreshVersion=0}:{entry:WatchlistEntry;refreshVersion?:number}){
+export default function SavedMediaAvailability({entry,refreshVersion=0,catalog}:{entry:WatchlistEntry;refreshVersion?:number;catalog?:CatalogResult|null}){
  const targetElement=useRef<HTMLDivElement>(null);
  const [near,setNear]=useState(false);
  useEffect(()=>{
@@ -12,11 +12,12 @@ export default function SavedMediaAvailability({entry,refreshVersion=0}:{entry:W
   const observer=new IntersectionObserver(items=>{if(items.some(item=>item.isIntersecting)){setNear(true);observer.disconnect();}},{rootMargin:'160px'});
   observer.observe(target);return ()=>observer.disconnect();
  },[]);
- const [data,setData]=useState<CatalogResult|null>(null);
+ const [loadedData,setData]=useState<CatalogResult|null>(null);
+ const data=catalog===undefined?loadedData:catalog;
  const [error,setError]=useState(false);
  const [loading,setLoading]=useState(false);
  useEffect(()=>{
-  if(!near)return;
+  if(!near||catalog!==undefined)return;
   const controller=new AbortController();
   let path='';
   try{const url=new URL(entry.url);if(url.origin==='https://www.justwatch.com')path=url.pathname;}catch{}
@@ -37,7 +38,7 @@ export default function SavedMediaAvailability({entry,refreshVersion=0}:{entry:W
   window.addEventListener('focus',focus);
   const timer=setInterval(focus,4*60*60*1000);
   return ()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',focus);};
- },[entry.id,entry.url,refreshVersion,near]);
+ },[entry.id,entry.url,refreshVersion,near,catalog]);
  return <div ref={targetElement} className="saved-availability">
   <p className="saved-availability-title">Deine Streamingdienste</p>
   <div className="saved-service-list">{(Object.keys(myServices) as Array<keyof typeof myServices>).map(service=>{

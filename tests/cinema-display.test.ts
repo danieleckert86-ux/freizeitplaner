@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {passesCinemaRating,passesProductionCountry} from '../lib/cinema-display.ts';
+import {passesCinemaRating,passesProductionCountry,passesMediaYear} from '../lib/cinema-display.ts';
+test('All media views exclude releases before 2006, including a series with a new season',()=>{
+ for(const year of [1920,1999,2005])assert.equal(passesMediaYear(year),false);
+ for(const year of [2006,2007,2026,undefined])assert.equal(passesMediaYear(year),true);
+});
 test('Source-specific cutoffs keep the exact boundary and reject missing or invalid scores',()=>{
  const cases:Array<[number|undefined,'IMDb'|'Moviepilot'|undefined,boolean]>=[
   [5.9,'Moviepilot',false],[6,'Moviepilot',true],[6.3,'IMDb',false],

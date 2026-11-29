@@ -1,3 +1,8 @@
+/** Use the film's release year or the series' first release, not its newest season. */
+export function passesMediaYear(year?:number):boolean {
+ return year===undefined||!Number.isFinite(year)||year<=0||year>=2006;
+}
+
 /** Only real scores meeting the source cutoff are shown. Legacy scores are Moviepilot scores. */
 export function passesCinemaRating(rating:number|undefined,source?:'IMDb'|'Moviepilot'):boolean {
  const minimum=source==='IMDb'?6.4:6;

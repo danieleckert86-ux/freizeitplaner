@@ -7,6 +7,9 @@ import {loadSavedDetails} from '../lib/watchlist-metadata';
 import type {MediaWatchlist} from './useMediaWatchlist';
 import SavedMediaAvailability from './SavedMediaAvailability';
 import MediaTrailerButton from './MediaTrailerButton';
+import {passesMediaYear} from '../lib/cinema-display';
+import type {CatalogResult} from '../lib/watchlist-catalog';
+import type {MediaAvailability} from '../lib/watchlist-availability';
 
 function SavedRating({rating,loading}:{rating?:MediaRating;loading:boolean}){
  if(!rating)return <span className="rating-missing">{loading?'Bewertung wird geladen …':'Bewertung derzeit nicht verfügbar'}</span>;
@@ -17,8 +20,8 @@ function SavedRating({rating,loading}:{rating?:MediaRating;loading:boolean}){
 }
 
 
-export default function SavedMediaCard({entry,date,complete,remove,openCinema,refreshVersion=0}:{
- entry:WatchlistEntry;date?:string;refreshVersion?:number;complete:MediaWatchlist['complete'];remove:MediaWatchlist['remove'];openCinema:()=>void;
+export default function SavedMediaCard({entry,date,complete,remove,openCinema,refreshVersion=0,catalog,availability}:{
+ entry:WatchlistEntry;date?:string;refreshVersion?:number;catalog?:CatalogResult|null;availability?:MediaAvailability;complete:MediaWatchlist['complete'];remove:MediaWatchlist['remove'];openCinema:()=>void;
 }){
  const element=useRef<HTMLElement>(null);
  const attempted=useRef(new Set<string>());
@@ -35,7 +38,7 @@ export default function SavedMediaCard({entry,date,complete,remove,openCinema,re
  },[]);
 
  useEffect(()=>{
-  if(!near||(entry.rating?.votes!==undefined&&entry.trailer)||(entry.source==='cinema'&&!date)||(entry.source==='streaming'&&entry.provider==='rtl'))return;
+  if(!near||(entry.year!==undefined&&entry.rating?.votes!==undefined&&entry.trailer)||(entry.source==='cinema'&&!date)||(entry.source==='streaming'&&entry.provider==='rtl'))return;
   const attempt=date??entry.key;
   if(attempted.current.has(attempt))return;
   attempted.current.add(attempt);
@@ -43,6 +46,7 @@ export default function SavedMediaCard({entry,date,complete,remove,openCinema,re
   void loadSavedDetails(entry,date).then(details=>complete(entry.key,details)).catch(()=>{}).finally(()=>setLoading(false));
  },[complete,date,entry,near]);
 
+ if(!passesMediaYear(entry.year))return null;
  return <article ref={element} className="film-card media-watchlist-card">
   <div className="media-watchlist-item">
    {entry.poster&&<img className="film-poster" src={entry.poster} alt="" loading="lazy"/>}
@@ -57,7 +61,7 @@ export default function SavedMediaCard({entry,date,complete,remove,openCinema,re
    </div>
   </div>
   <p className="saved-media-description" title={entry.description}>{entry.description||'\u00a0'}</p>
-  {entry.source==='streaming'?<SavedMediaAvailability entry={entry} refreshVersion={refreshVersion}/>:<div className="saved-availability saved-cinema-availability"><p>Im Kino gemerkt</p><span>Aktuelle Spielzeiten findest du im Kinoprogramm.</span></div>}
+  {entry.source==='streaming'?<SavedMediaAvailability entry={entry} refreshVersion={refreshVersion} catalog={catalog}/>:<div className="saved-availability saved-cinema-availability"><p>{availability==='unavailable'?'Aktuell nicht im Kino':'Im Kino gemerkt'}</p><span>{availability==='unavailable'?'Keine Vorstellungen in den nächsten sieben Tagen.':'Aktuelle Spielzeiten findest du im Kinoprogramm.'}</span></div>}
   <MediaTrailerButton title={entry.title} poster={entry.poster} trailer={entry.trailer} year={entry.year}/>
   <div className="media-watchlist-links film-bookmark-footer">
    <div className="film-footer-links">

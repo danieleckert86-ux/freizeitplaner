@@ -68,7 +68,9 @@ export default function AktivSection({refreshVersion=0}:{refreshVersion?:number}
  const correction=upstream?new URL('/api/morning/initiative-link?'+new URLSearchParams({token:tokens.get('e')??'',edit:'1'}),upstream).href:'';
  return <section className="anti-overview" aria-labelledby="aktiv-title"><style>{`
  .anti-overview{border-radius:16px;background:#edf3ef;color:#223e34;padding:24px 20px 30px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-sizing:border-box}
- .anti-overview *{box-sizing:border-box}.anti-overview .wrap{max-width:1050px;margin:auto}.anti-overview #aktiv-title{font-size:38px;line-height:1.15;margin:10px 0}.anti-overview h2{font-size:21px;margin:0}.anti-overview p{margin:10px 0}.anti-overview .muted{color:#697d70}.anti-overview .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.anti-overview .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px;margin:18px 0}.anti-overview .card{background:white;border:1px solid #dce6df;border-radius:16px;padding:16px;min-width:0}.anti-overview .count{font-size:30px;font-weight:750;line-height:1.1;white-space:nowrap}.anti-overview .rail{display:flex;gap:5px;margin:8px 0}.anti-overview .segment{flex:1;height:8px;border-radius:4px;min-width:0}.anti-overview a,.anti-overview button{font:inherit;cursor:pointer}.anti-overview .button{display:inline-block;min-height:44px;padding:11px 17px;background:#285b40;color:white;border:0;border-radius:11px;text-decoration:none;font-weight:650;text-align:center}.anti-overview .secondary{background:transparent;color:#285b40;border:1px solid #b6cbbd} .anti-overview .card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+ .anti-overview *{box-sizing:border-box}.anti-overview .wrap{max-width:1050px;margin:auto}.anti-overview #aktiv-title{font-size:38px;line-height:1.15;margin:10px 0}.anti-overview h2{font-size:21px;margin:0}.anti-overview p{margin:10px 0}.anti-overview .muted{color:#697d70}.anti-overview .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.anti-overview .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;grid-auto-rows:1fr;gap:16px;margin:18px 0}.anti-overview .card{background:white;border:1px solid #dce6df;border-radius:16px;padding:16px;min-width:0}.anti-overview .count{font-size:30px;font-weight:750;line-height:1.1;white-space:nowrap}.anti-overview .rail{display:flex;gap:5px;margin:8px 0}.anti-overview .segment{flex:1;height:8px;border-radius:4px;min-width:0}.anti-overview a,.anti-overview button{font:inherit;cursor:pointer}.anti-overview .button{display:inline-block;min-height:44px;padding:11px 17px;background:#285b40;color:white;border:0;border-radius:11px;text-decoration:none;font-weight:650;text-align:center}.anti-overview .secondary{background:transparent;color:#285b40;border:1px solid #b6cbbd} .anti-overview .card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+ .anti-overview .cards>.card{display:flex;flex-direction:column}
+ .anti-overview .card-planning-note{font-size:13px;min-height:39px}
  .anti-overview .card-head h3{font-size:19px;margin:0}
  .anti-overview .card-status{font-size:14px;margin:5px 0}
  .anti-overview .appointments{border-top:1px solid #dce6df;margin-top:10px;padding-top:8px;font-size:13px}
@@ -98,9 +100,9 @@ export default function AktivSection({refreshVersion=0}:{refreshVersion?:number}
     <div className="rail" aria-label={`${count} von ${goal}${planned!==null?', '+planned+' geplant':''}`}>
      {Array.from({length:goal},(_,i)=><span key={i} className="segment" style={{background:i<count?colors.green:planned!==null&&i<count+planned?'#6b94c4':'#dce5df'}}/>)}
     </div>
-    {key==='freiraum'&&<p className="muted" style={{fontSize:13}}>
-     {planned===null?'Geplante Zeitfenster momentan nicht verfügbar.':planned+' geplant · zählt nach Bestätigung'}
-    </p>}
+    <p className="muted card-planning-note" aria-hidden={key!=='freiraum'?true:undefined}>
+     {key==='freiraum'?(planned===null?'Geplante Zeitfenster momentan nicht verfügbar.':planned+' geplant · zählt nach Bestätigung'):'\u00a0'}
+    </p>
     {link&&<a className="button entry" rel="noreferrer" href={link}>
      {key==='freiraum'?'Planen / bestätigen':'Vorschlag erfassen'}
     </a>}

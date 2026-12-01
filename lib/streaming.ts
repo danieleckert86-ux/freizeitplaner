@@ -2,6 +2,7 @@ import type {AnimeCheck} from './media-tags.ts';
 import {sourceCache} from './source-cache.ts';
 import {html,parseMoviepilot,sameMovie} from './cinema.ts';
 import {readImdbRating} from './imdb-rating.ts';
+import {newestStreamingFirst} from './streaming-display.ts';
 export const NETFLIX_SOURCE='https://www.justwatch.com/de/Anbieter/netflix/Neu';
 export type StreamingProvider='netflix'|'disney';
 export const STREAMING_PROVIDERS={netflix:{label:'Netflix',code:'nfx',source:NETFLIX_SOURCE},disney:{label:'Disney+',code:'dnp',source:'https://www.justwatch.com/de/Anbieter/disney-plus/Neu'}} as const;
@@ -78,9 +79,11 @@ export async function collectNetflixWeek(deps:Dependencies={}):Promise<Streaming
  }
  const checked=days as StreamingDay[],byId=new Map<string,StreamingTitle>();
  // Latest addition wins; a series with several new episodes appears once, with its latest season/date.
- for(const day of checked)for(const title of day.titles)if(dates.includes(title.addedAt)&&!byId.has(title.id))byId.set(title.id,title);
+ for(const day of checked)for(const title of day.titles){
+  if(dates.includes(title.addedAt)&&(!byId.has(title.id)||title.addedAt>byId.get(title.id)!.addedAt))byId.set(title.id,title);
+ }
  const successful=checked.filter(d=>d.checkedAt),allOk=checked.every(d=>d.status==='ok');
- return {from:dates[dates.length-1],to:dates[0],provider,sourceUrl:STREAMING_PROVIDERS[provider].source,titles:[...byId.values()],days:checked,status:allOk?'ok':successful.length?'partial':'error',checkedAt:successful.length?successful.map(d=>d.checkedAt!).sort()[0]:null,attemptedAt:checked.map(d=>d.attemptedAt).sort().at(-1)||stamp,total:checked.reduce((n,d)=>n+(d.total||0),0),received:checked.reduce((n,d)=>n+d.received,0)};
+ return {from:dates[dates.length-1],to:dates[0],provider,sourceUrl:STREAMING_PROVIDERS[provider].source,titles:newestStreamingFirst([...byId.values()]),days:checked,status:allOk?'ok':successful.length?'partial':'error',checkedAt:successful.length?successful.map(d=>d.checkedAt!).sort()[0]:null,attemptedAt:checked.map(d=>d.attemptedAt).sort().at(-1)||stamp,total:checked.reduce((n,d)=>n+(d.total||0),0),received:checked.reduce((n,d)=>n+d.received,0)};
 }
 export function getStreamingWeek(provider:StreamingProvider='netflix'){return once('week:'+provider+':'+netflixDates()[0],()=>collectNetflixWeek({provider}));}
 export function getNetflixWeek(){return getStreamingWeek('netflix');}

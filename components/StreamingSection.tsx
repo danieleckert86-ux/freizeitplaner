@@ -7,6 +7,7 @@ import {loadStreamingTrailer,savedStreamingTrailer} from '../lib/watchlist-metad
 import MediaTrailerButton from './MediaTrailerButton';
 import SavedMediaAvailability from './SavedMediaAvailability';
 import GoodbyeSection from './GoodbyeSection';
+import {newestStreamingFirst} from '../lib/streaming-display';
 import {ArrowUpRight,RefreshCw,Search,AlertCircle,MonitorPlay} from 'lucide-react';
 import {passesCinemaRating,passesProductionCountry,passesMediaYear} from '../lib/cinema-display';
 import type {StreamingTrailer} from '../lib/streaming-trailer';
@@ -43,7 +44,7 @@ export default function StreamingSection({refreshVersion,watchlist}:{refreshVers
  const [data,setData]=useState<StreamingOverview|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(false),[search,setSearch]=useState(''),[ratings,setRatings]=useState<Record<string,StreamingRating>>({});
  useEffect(()=>{if(selectedArea==='goodbye')return;let alive=true;async function refresh(){setLoading(true);setError(false);try{const r=await fetch('/api/streaming?provider='+provider);if(!r.ok)throw Error();const result=await r.json() as StreamingOverview;if(alive){setData(result);if(lastSourceAttempt.current!==result.attemptedAt){setRatings({});lastSourceAttempt.current=result.attemptedAt;}}}catch{if(alive)setError(true);}finally{if(alive)setLoading(false);}}refresh();const timer=setInterval(refresh,15*60*1000);return()=>{alive=false;clearInterval(timer);};},[refreshVersion,provider,selectedArea]);
  const onRating=useCallback((id:string,r:StreamingRating)=>setRatings(old=>({...old,[id]:r})),[]);
- const titles=(data?.titles||[]).filter(t=>t.type===selectedType&&passesMediaYear(t.year)&&passesProductionCountry(t.productionCountries)&&t.isAnime!==true&&t.title.toLocaleLowerCase('de').includes(search.toLocaleLowerCase('de'))),visible=titles.filter(t=>passesCinemaRating(t.rating??ratings[t.id]?.rating,t.ratingSource??ratings[t.id]?.ratingSource));
+ const titles=newestStreamingFirst(data?.titles||[]).filter(t=>t.type===selectedType&&passesMediaYear(t.year)&&passesProductionCountry(t.productionCountries)&&t.isAnime!==true&&t.title.toLocaleLowerCase('de').includes(search.toLocaleLowerCase('de'))),visible=titles.filter(t=>passesCinemaRating(t.rating??ratings[t.id]?.rating,t.ratingSource??ratings[t.id]?.ratingSource));
  const displayTitles=titles.filter(t=>(t.rating===undefined&&!(t.id in ratings))||passesCinemaRating(t.rating??ratings[t.id]?.rating,t.ratingSource??ratings[t.id]?.ratingSource));
  const pendingRatings=titles.filter(t=>t.rating===undefined&&!ratings[t.id]).length;
  const completeDays=data?.days.filter(d=>d.status==='ok').length||0,cachedDays=data?.days.filter(d=>d.status==='stale').length||0,partialDays=data?.days.filter(d=>d.status==='partial').length||0,failedDays=data?.days.filter(d=>d.status==='error').length||0;

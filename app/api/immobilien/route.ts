@@ -13,3 +13,20 @@ export async function GET(){
   return NextResponse.json({items:data.rows??[]},{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({error:'Wohnradar ist gerade nicht erreichbar.'},{status:503});}
 }
+
+export async function POST(request:Request){
+ const headers={'Cache-Control':'private, no-store'};
+ let sameOrigin=false;
+ try{const origin=new URL(request.headers.get('origin')||'');sameOrigin=origin.host===(request.headers.get('host')||new URL(request.url).host)&&['http:','https:'].includes(origin.protocol)&&(process.env.VERCEL!=='1'||origin.protocol==='https:');}catch{}
+ if(!sameOrigin||request.headers.get('sec-fetch-site')==='cross-site'||process.env.VERCEL_ENV==='preview')return NextResponse.json({error:'Nicht erlaubt.'},{status:403,headers});
+ if(!request.headers.get('content-type')?.startsWith('application/json'))return NextResponse.json({error:'JSON erwartet.'},{status:415,headers});
+ let id:string;
+ try{const raw=await request.text();if(raw.length>1024)throw Error();const body=JSON.parse(raw);if(typeof body.id!=='string'||!/^[1-9][0-9]{0,17}$/.test(body.id))throw Error();id=body.id;}catch{return NextResponse.json({error:'Ungültige Immobilie.'},{status:400,headers});}
+ try{
+ const connection=process.env.WOHNRADAR_DATABASE_URL;if(!connection)throw Error();
+ const query="UPDATE properties SET user_decision='excluded',user_reason=CASE WHEN user_decision='excluded' THEN user_reason ELSE 'Manuell im Freizeitblick ausgeblendet' END WHERE id=$1::bigint RETURNING id::text";
+ const r=await fetch('https://'+new URL(connection).hostname+'/sql',{method:'POST',headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},body:JSON.stringify({query,params:[id]}),cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error();const data=await r.json();if(!data.rows?.length)return NextResponse.json({error:'Immobilie nicht gefunden.'},{status:404,headers});
+ return NextResponse.json({ok:true},{headers});
+ }catch{return NextResponse.json({error:'Ausblenden konnte nicht gespeichert werden.'},{status:503,headers});}
+}

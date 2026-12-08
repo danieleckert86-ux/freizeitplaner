@@ -31,9 +31,11 @@ export function resolveSledStatus(tourId:string,reports:SledReport[],now=new Dat
  const recent=all.filter(fresh).sort((a,b)=>(b.reportedAt||today).localeCompare(a.reportedAt||today));
  const official=recent.find(r=>r.kind==='operator'&&r.state!=='unknown'),community=recent.find(r=>r.kind==='community');
  const conflict=official?.state==='open'&&community?.state==='closed';
- const state=conflict?'limited':official?.state||(community&&(community.state==='closed'||community.snow)?'limited':'unknown');
+ const communityOpen=community?.state!=='closed'&&(community?.snow==='Gut'||community?.snow==='Sehr gut');
+ const communityState=communityOpen?'open':community&&(community.state==='closed'||community.snow)?'limited':'unknown';
+ const state=conflict?'limited':official?.state??communityState;
  const snow=recent.find(r=>r.snow)?.snow||'Nicht gemeldet';
- const label=conflict?'Widersprüchliche Meldungen':official?{open:'Geöffnet',limited:'Eingeschränkt',closed:'Geschlossen',unknown:'Status unbekannt'}[state]:community?.state==='closed'?'Nicht fahrbar gemeldet':community?.snow?'Bahnzustand gemeldet':'Status unbekannt';
+ const label=conflict?'Widersprüchliche Meldungen':official||communityOpen?{open:'Geöffnet',limited:'Eingeschränkt',closed:'Geschlossen',unknown:'Status unbekannt'}[state]:community?.state==='closed'?'Nicht fahrbar gemeldet':community?.snow?'Bahnzustand gemeldet':'Status unbekannt';
  return {tourId,state,label,snow,reports:all};
 }
 export const sledSources=[

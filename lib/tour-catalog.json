@@ -335,6 +335,91 @@
     "refreshment": "Grüntenhaus · Öffnung prüfen"
   },
   {
+    "id": "hoernle",
+    "kind": "sled",
+    "title": "Hörnle · Bad Kohlgrub",
+    "url": "https://www.rodelfuehrer.de/rodelbahnen-alpen/rodeltour/52-ammertal-bad-kohlgrub-hoernlebahn",
+    "distance": 4.5,
+    "uphill": 499,
+    "minutes": 90,
+    "estimatedTime": true,
+    "start": "Hörnle-Talstation, Fallerstraße 14, Bad Kohlgrub",
+    "drive": {
+      "min": 65,
+      "max": 80,
+      "destination": "Parkplatz Hörnle-Talstation Bad Kohlgrub"
+    },
+    "level": "Mittel",
+    "access": "Gebührenpflichtiger Parkplatz an der Hörnle-Talstation.",
+    "line": [
+      "Von der Talstation zu Fuß über den markierten Wanderweg Richtung Vorderes Hörnle",
+      "An der Hörnlehütte zur ausgeschilderten Rodelabfahrt",
+      "Auf der freigegebenen Rodelbahn zurück zur Talstation"
+    ],
+    "tip": "Aufstieg zu Fuß mit Blick ins Alpenvorland und Einkehrmöglichkeit an der Hörnlehütte.",
+    "ground": "Der Wanderweg ist die empfohlene Aufstiegsroute. Auf der Rodelbahn mit Gegenverkehr und kurzen Schiebepassagen rechnen.",
+    "source": "Naturpark Ammergauer Alpen · Rodelführer",
+    "sourceCheckedAt": "06.12.2026",
+    "image": "/images/tours/hoernle.webp",
+    "imageAlt": "Winterlandschaft am Hörnle",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:AmmgAlpen_H%C3%B6rnle_Winter2013.jpg",
+    "credit": "Bbb-Commons · CC BY-SA 3.0 · verkleinert",
+    "rental": {
+      "place": "Hörnle-Talstation · Verfügbarkeit vorab klären",
+      "url": "https://www.rodelfuehrer.de/rodelbahnen-alpen/rodeltour/52-ammertal-bad-kohlgrub-hoernlebahn",
+      "location": "An der Talstation"
+    },
+    "lift": "Aufstieg zu Fuß möglich · Sessellift optional",
+    "refreshment": "Hörnlehütte",
+    "season": "Winter",
+    "region": "Ammergauer Alpen",
+    "distanceLabel": "Abfahrt",
+    "note": "Laut Naturpark ist die Abfahrt 4,5 km lang. Der Rodelführer nennt 4,1 km."
+  },
+  {
+    "id": "puerschling-rodel",
+    "kind": "sled",
+    "title": "Pürschling · Unterammergau",
+    "url": "https://www.naturpark-ammergauer-alpen.de/tour/rodelbahn-am-puerschling",
+    "distance": 4.8,
+    "uphill": 674,
+    "minutes": 120,
+    "estimatedTime": true,
+    "start": "Pürschling-Parkplatz, Unterammergau",
+    "drive": {
+      "min": 70,
+      "max": 90,
+      "destination": "Pürschling-Parkplatz Unterammergau"
+    },
+    "level": "Anspruchsvoll",
+    "access": "Gebührenpflichtiger Wanderparkplatz.",
+    "line": [
+      "Vom Pürschling-Parkplatz über den beschilderten Forstweg zur Josephskapelle",
+      "Nur bei geeigneter Lawinenlage und offenem Weg bis zum August-Schuster-Haus",
+      "Auf dem Forstweg zurückrodeln und auf Gegenverkehr achten"
+    ],
+    "tip": "Lange Naturrodelbahn mit Aufstieg zu Fuß und steilen Abschnitten im oberen Teil.",
+    "ground": "Unpräparierte Naturrodelbahn laut Naturpark. Wandernde und Rodler nutzen denselben Weg.",
+    "notice": "Lawinengefährdete Hangquerung im oberen Abschnitt. Vor der Tour den Lawinenlagebericht und Sperren prüfen. Gesperrte Abschnitte nicht betreten.",
+    "source": "Naturpark Ammergauer Alpen · Rodelführer",
+    "sourceCheckedAt": "06.12.2026",
+    "image": "/images/tours/puerschling-winter.webp",
+    "imageAlt": "Winterweg zum Pürschlinghaus",
+    "imageSource": "https://www.naturpark-ammergauer-alpen.de/tour/winterwanderung-puerschlinghaus",
+    "credit": "Bildquelle: Naturpark Ammergauer Alpen",
+    "rental": {
+      "place": "Sportzentrale Papistock in Oberammergau",
+      "url": "https://www.wintersport-oberammergau.de/verleih/",
+      "location": "Im Ort Oberammergau"
+    },
+    "lift": "Kein Lift nötig",
+    "refreshment": "August-Schuster-Haus · Öffnung prüfen",
+    "season": "Winter",
+    "region": "Ammergauer Alpen",
+    "distanceLabel": "Abfahrt",
+    "note": "Die Abfahrtslänge und Aufstiegszeit stammen vom Rodelführer. Die Karte zeigt die 8,64 km lange Hin- und Rückroute des Naturparks."
+  },
+  {
     "id": "firstalm",
     "kind": "sled",
     "title": "Obere Firstalm · Spitzingsee",

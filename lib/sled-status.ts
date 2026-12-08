@@ -9,10 +9,21 @@ function pageText(html:string){const $=load(html);$('script,style,nav,footer').r
 export function parseFirstalm(html:string,at:string){const {text}=pageText(html),section=text.split('Aktuelle Rodelbedingungen:')[1]?.split('Öffnungszeiten:')[0];if(!section)throw Error('Rodelbericht fehlt.');return [report('firstalm',statedStatus(section),at,reportDate(section),{snow:snowText(section),note:clean(section).slice(0,170)})];}
 export function snowText(text:string){const labels=[['sehr eisig|vereist','Vereist'],['eisig','Eisig'],['matschig|sulzig|Sulzschnee','Sulzig'],['Nassschnee|nass','Nassschnee'],['Pulverschnee|pulver','Pulverschnee'],['wenig Schnee|Schneemangel|Schneelücken','Wenig Schnee'],['nicht fahrbar|nicht befahrbar','Nicht fahrbar'],['sehr gut','Sehr gut'],['mittelmäßig|mittelmaessig|mäßig','Mäßig'],['schlecht','Schlecht'],['gut','Gut']];return labels.find(([pattern])=>new RegExp('(?:^|\\b)('+pattern+')(?:\\b|$)','i').test(text))?.[1];}
 export function parseWallberg(html:string,at:string){const {$,text}=pageText(html),row=$('[class*="Title_title"]').filter((_,e)=>clean($(e).text())==='Rodelbahn').first(),status=clean(row.prev().text());if(!row.length||!status)throw Error('Rodelbahnstatus fehlt.');return [report('wallberg',statedStatus(status),at,reportDate(text.split('Zuletzt aktualisiert am')[1]||''))];}
+export function parseHoernle(html:string,at:string){
+ const $=load(html);
+ const header=$('table thead th').filter((_,element)=>{
+  const label=$(element);
+  return clean(label.find('span').first().text()||label.text())==='Rodelbahn';
+ }).first();
+ const row=header.closest('table').find('tbody tr').first();
+ const status=header.length?clean(row.children('td').eq(header.index()).text()):'';
+ if(!status)throw Error('Rodelbahnstatus am Hörnle fehlt.');
+ return [report('hoernle',statedStatus(status),at,null)];
+}
 export function parseEschach(html:string,at:string){const {text}=pageText(html),status=text.match(/Rodeln\s+(Kein Betrieb|Geschlossen|Geöffnet|Teilweise geöffnet|In Betrieb)/i)?.[1];if(!status)throw Error('Rodelstatus fehlt.');return [report('eschach',statedStatus(status),at,reportDate(text.split('Zuletzt aktualisiert:')[1]||''),{snow:snowText(text.split('WETTER & SCHNEEVERHÄLTNISSE')[1]?.split('Alles im Blick')[0]||'')})];}
 export function parseStubental(html:string,at:string){const {$}=pageText(html),item=$('.item').filter((_,e)=>clean($(e).find('.name').text())==='Alpe Stubental – Jungholz').first();if(!item.length)throw Error('Rodelbahn Stubental fehlt.');return [report('stubental',statedStatus(item.find('.status').text()),at,null,{snow:snowText(item.find('.additional-content').text()),note:'Aktueller Anlagenbericht; kein eigenes Meldedatum veröffentlicht.'})];}
 export function parseGarmisch(html:string,at:string){const {$,text}=pageText(html),row=$('td').filter((_,e)=>clean($(e).find('span.copyright').text())==='Rodelbahn Eckbauer').first(),icon=row.find('img').first().attr('src')?.match(/\/(\d+)\.gif/)?.[1];if(!row.length||!icon)throw Error('Eckbauer-Status fehlt.');const states:Record<string,SledState>={'169':'open','94':'closed','126':'limited','128':'unknown'};return [report('eckbauer',states[icon]||'unknown',at,reportDate(text.split('Letztes Update:')[1]||''))];}
-const portalIds:Record<string,string>={'16':'firstalm','21':'hirschberg-rodel','23':'wallberg','26':'reiseralm','137':'milchhaeusl','28':'st-martin','97':'eckbauer','80':'tannenhuette','88':'hornbahn'};
+const portalIds:Record<string,string>={'16':'firstalm','21':'hirschberg-rodel','23':'wallberg','26':'reiseralm','137':'milchhaeusl','28':'st-martin','54':'puerschling-rodel','97':'eckbauer','80':'tannenhuette','88':'hornbahn'};
 export function parseRodelGuide(html:string,at:string){const $=load(html),out:SledReport[]=[];let matched=0;$('tr').each((_,row)=>{const cells=$(row).children('td'),link=cells.first().find('a'),key=link.attr('href')?.match(/\/rodeltour\/(\d+)-/)?.[1],id=key&&portalIds[key];if(!id)return;matched++;const condition=cells.eq(10),raw=clean(condition.text()+' '+condition.find('img').map((_,e)=>$(e).attr('alt')||$(e).attr('title')||'').get().join(' ')),date=reportDate(cells.eq(11).text());if(!date||/bitte melden/.test(raw))return;const state=/nicht fahrbar|nicht befahrbar/.test(raw)?'closed':'unknown';out.push(report(id,state,at,date,{kind:'community',source:'Rodelführer · Nutzermeldung',url:new URL(link.attr('href')!,'https://www.rodelfuehrer.de').href,snow:snowText(raw),note:raw.slice(0,170)}));});if(matched<5)throw Error('Bahnzustand-Tabelle nicht erkannt.');return out;}
 export function resolveSledStatus(tourId:string,reports:SledReport[],now=new Date()):SledStatus{
  const all=reports.filter(r=>r.tourId===tourId),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(now);
@@ -26,11 +37,12 @@ export function resolveSledStatus(tourId:string,reports:SledReport[],now=new Dat
  return {tourId,state,label,snow,reports:all};
 }
 export const sledSources=[
+ {id:'hoernle',url:sledReportLinks.hoernle.url,parse:parseHoernle},
  {id:'firstalm',url:sledReportLinks.firstalm.url,parse:parseFirstalm},
  {id:'wallberg',url:sledReportLinks.wallberg.url,parse:parseWallberg},
  {id:'eschach',url:sledReportLinks.eschach.url,parse:parseEschach},
  {id:'stubental',url:sledReportLinks.stubental.url,parse:parseStubental},
  {id:'garmisch',url:sledReportLinks.eckbauer.url,parse:parseGarmisch},
- {id:'rodelfuehrer',url:'https://www.rodelfuehrer.de/rodelbahnen-alpen',parse:parseRodelGuide},
+ {id:'rodelfuehrer:v2',url:'https://www.rodelfuehrer.de/rodelbahnen-alpen',parse:parseRodelGuide},
 ];
 export async function loadSledStatus(){const results=await Promise.all(sledSources.map(source=>cachedPublic('sled-status:v1:'+source.id,2*3600000,async()=>source.parse(await fetchPublicText(source.url),new Date().toISOString()))));const reports=results.flatMap(r=>(r.data||[]).map(item=>({...item,failed:r.status!=='ok'})));return {checkedAt:new Date().toISOString(),items:Object.keys(sledReportLinks).map(id=>resolveSledStatus(id,reports))};}

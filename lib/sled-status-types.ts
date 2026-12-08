@@ -3,6 +3,8 @@ export type SledReport={tourId:string;state:SledState;snow?:string;note?:string;
 export type SledStatus={tourId:string;state:SledState;label:string;snow:string;reports:SledReport[]};
 export type SledOverview={checkedAt:string;items:SledStatus[]};
 export const sledReportLinks:Record<string,{source:string;url:string}>={
+ hoernle:{source:'Hörnle Schwebebahn · Betriebsstatus',url:'https://www.hoernlebahn.de/'},
+ 'puerschling-rodel':{source:'Rodelführer · Nutzermeldungen',url:'https://www.rodelfuehrer.de/rodelbahnen-alpen/rodeltour/54-ammertal-unterammergau-puerschling'},
  firstalm:{source:'Obere Firstalm',url:'https://mondscheinrodeln.de/'},
  'huendeleskopf-rodel':{source:'Pfronten · Wintersportbericht',url:'https://www.pfronten.de/aktiv/winterurlaub-im-allgaeu/wintersportbericht/'},
  stubental:{source:'Tannheimer Tal · Anlagenbericht',url:'https://www.tannheimertal.com/de/live/geoeffnete-anlagen'},

@@ -1,0 +1,45 @@
+export const housingStatus = {
+  partial:'Teilweise geprüft',
+  blocked:'Gesperrt',
+  failed:'Prüfung fehlgeschlagen',
+  in_progress:'In Prüfung',
+  not_checked:'Noch nicht geprüft',
+  checked:'Vollständig geprüft',
+  not_scheduled:'Für diesen Lauf nicht eingeplant',
+} as const;
+export type HousingStatus=keyof typeof housingStatus;
+export type RadarKind='jobs'|'housing';
+export type HousingSource={name:string;status:HousingStatus};
+export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null};
+export type JobInfo={names:string[]};
+
+function nameOf(row:Record<string,unknown>):string|null{
+  const {name}=row;
+  return typeof name==='string' && name.trim() && name.length<=160 && !/[\x00-\x1F\x7F]|:\/\//.test(name) ? name.trim() : null;
+}
+
+function safeDate(value:unknown):string|null{
+  return typeof value==='string' && Number.isFinite(Date.parse(value)) ? value : null;
+}
+
+export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{
+  return {names:[...new Set(rows.map(nameOf).filter((value):value is string=>value!==null))]
+    .sort((a,b)=>a.localeCompare(b,'de'))};
+}
+
+export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
+  const sources:HousingSource[]=[];
+  for(const row of rows){
+    const name=nameOf(row);
+    if(!name)continue;
+    const status=typeof row.status==='string' && Object.hasOwn(housingStatus,row.status) ? row.status as HousingStatus : 'not_checked';
+    sources.push({name,status});
+  }
+  sources.sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  return {sources,startedAt:safeDate(rows[0]?.run_started_at),finishedAt:safeDate(rows[0]?.run_finished_at)};
+}
+
+export function summarizeHousing(sources:HousingSource[]){
+  return {checked:sources.filter(x=>x.status==='checked').length,
+    scheduled:sources.filter(x=>x.status!=='not_scheduled').length};
+}

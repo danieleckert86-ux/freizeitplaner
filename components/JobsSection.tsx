@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {Briefcase,ExternalLink,EyeOff} from 'lucide-react';
 import {HIDDEN_JOBS,parseHiddenJobs,storeHiddenJobs,visibleJobs,type Job} from '../lib/job-feed';
 import styles from './JobsSection.module.css';
+import RadarSources from './RadarSources';
 
 const date=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'Europe/Berlin'});
 
@@ -49,6 +50,7 @@ export default function JobsSection({refreshVersion}:{refreshVersion:number}){
       <span className={styles.symbol}><Briefcase aria-hidden="true" size={18}/></span>
       <div><h2 id="jobradar-heading">Jobs</h2><p>Neue, geprüfte Stellen aus dem Jobradar.</p></div>
     </div>
+    <RadarSources kind="jobs" refreshVersion={refreshVersion}/>
     {hideError&&<p role="alert" className="error">{hideError}</p>}
     {loading?<p className="loading-panel" role="status">Jobs werden geladen …</p>:
       error?<p className="error" role="alert">{error}</p>:

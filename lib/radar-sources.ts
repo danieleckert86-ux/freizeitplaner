@@ -10,7 +10,8 @@ export const housingStatus = {
 export type HousingStatus=keyof typeof housingStatus;
 export type RadarKind='jobs'|'housing';
 export type HousingSource={name:string;status:HousingStatus};
-export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null};
+export type RuleRevision={version:string;updatedAt:string};
+export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null};
 export type JobInfo={names:string[]};
 
 function nameOf(row:Record<string,unknown>):string|null{
@@ -36,10 +37,17 @@ export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
     sources.push({name,status});
   }
   sources.sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  return {sources,startedAt:safeDate(rows[0]?.run_started_at),finishedAt:safeDate(rows[0]?.run_finished_at)};
+  const ver=rows[0]?.rule_version, updatedAt=safeDate(rows[0]?.rule_updated_at);
+  const ruleRevision=typeof ver==='string' && /^\d{1,4}(?:\.\d{1,4}){0,3}$/.test(ver) && updatedAt?{version:ver,updatedAt}:null;
+  return {sources,ruleRevision,startedAt:safeDate(rows[0]?.run_started_at),finishedAt:safeDate(rows[0]?.run_finished_at)};
 }
 
 export function summarizeHousing(sources:HousingSource[]){
   return {checked:sources.filter(x=>x.status==='checked').length,
     scheduled:sources.filter(x=>x.status!=='not_scheduled').length};
+}
+
+export function housingRuleState(revision:RuleRevision|null){
+  if(!revision)return 'unknown';
+  return revision.version==='3.0'&&revision.updatedAt==='2026-12-05T09:29:51.644Z'?'current':'changed';
 }

@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {ChevronDown,Info} from 'lucide-react';
-import {housingStatus,summarizeHousing,type HousingStatus,type RadarKind,type JobInfo,type RadarInfo} from '../lib/radar-sources';
+import {housingRuleState,housingStatus,summarizeHousing,type HousingStatus,type RadarKind,type JobInfo,type RadarInfo} from '../lib/radar-sources';
 import styles from './RadarSources.module.css';
 
 const date=new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'});
@@ -32,6 +32,7 @@ export default function RadarSources({kind,refreshVersion}:{kind:RadarKind;refre
       <ChevronDown className={styles.chevron} size={16} aria-hidden="true"/>
     </summary>
     <div className={styles.panel}>
+      <SearchRules kind={kind} revision={data&&'ruleRevision' in data?data.ruleRevision:null}/>
       {loading?<p role="status">Quellen werden geladen …</p>:
         error?<p role="alert">Quellenübersicht ist gerade nicht erreichbar. <button type="button" className={styles.retry} onClick={()=>setRetry(x=>x+1)}>Erneut versuchen</button></p>:
         data&&('names' in data ? <>
@@ -61,4 +62,32 @@ function HousingCoverage({data}:{data:RadarInfo}){
     })}
     {!data.sources.length&&<p>Noch keine Quellen eingetragen.</p>}
   </>;
+}
+
+function SearchRules({kind,revision}:{kind:RadarKind;revision:RadarInfo['ruleRevision']}){
+  const state=housingRuleState(revision);
+  return <section className={styles.group} aria-label="Suchregeln">
+    <h3>Suchregeln (Kurzfassung)</h3>
+    {kind==='jobs'?<>
+      <p>Mit dem Jobradar abgeglichen am 11.12.2026. Persönliche Suchprofile sind nicht öffentlich.</p>
+      <ul>
+        <li>Neue oder nachweislich wieder offene Fachstellen im Raum Augsburg.</li>
+        <li>Direkte Anstellung beim Arbeitgeber, keine Zeitarbeit oder Personalvermittlung.</li>
+        <li>Karriereseiten und ergänzende öffentliche Quellen; Standort und aktive Originalanzeige werden geprüft.</li>
+        <li>Mehrfach veröffentlichte Stellen erscheinen nur einmal.</li>
+      </ul>
+    </>:<>
+      {state==='current'?<>
+        <p>Aktuelle Playbook-Version {revision?.version}. Kurzfassung geprüft am 11.12.2026.</p>
+        <ul>
+          <li>Kaufangebote für Häuser, Wohnungen und Grundstücke in Augsburg.</li>
+          <li>Lage, Grundriss und nutzbarer Garten zählen. Unklare Gartenangaben oder Verfügbarkeit können als Prüfkandidat erscheinen.</li>
+          <li>Sanierungsbedarf schließt ein Angebot nicht automatisch aus.</li>
+          <li>Portale, private Angebote, lokale Makler und weitere öffentliche Quellen werden geprüft. Nachweislich verkaufte oder deaktivierte Angebote werden ausgeschlossen.</li>
+        </ul>
+      </>:state==='changed'?
+        <p>Aktuelle Playbook-Version {revision?.version}. Das Playbook wurde seit der letzten Prüfung der öffentlichen Kurzfassung geändert. Die Kurzfassung wird bis zum nächsten Abgleich nicht angezeigt.</p>:
+        <p>Die aktuelle Playbook-Version ist gerade nicht bestätigt.</p>}
+    </>}
+  </section>;
 }

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {projectHousingSources,projectJobSources,summarizeHousing} from '../lib/radar-sources.ts';
+import {housingRuleState,projectHousingSources,projectJobSources,summarizeHousing} from '../lib/radar-sources.ts';
 
 test('Job source names are the only public fields',()=>{
   assert.deepEqual(projectJobSources([
@@ -20,4 +20,15 @@ test('Housing gap and skipped scheduled cadence are distinct',()=>{
   assert.deepEqual(data.sources.map(x=>x.status),['checked','partial','blocked','not_checked','not_scheduled','in_progress','not_checked']);
   assert.deepEqual(summarizeHousing(data.sources),{checked:1,scheduled:6});
   assert.deepEqual(data.sources[0],{name:'A',status:'checked'});
+});
+
+test('Housing metadata never returns private text and exact revision guards public summary',()=>{
+ const fixture={name:'A',status:'checked',rule_version:'3.0',rule_updated_at:'2026-12-05 09:29:51.644+00',instructions:'private'};
+ const data=projectHousingSources([fixture]);
+ assert.deepEqual(data.ruleRevision,{version:'3.0',updatedAt:'2026-12-05T09:29:51.644Z'});
+ assert.equal(JSON.stringify(data).includes('private'),false);
+ assert.equal(housingRuleState(data.ruleRevision),'current');
+ assert.equal(housingRuleState({...data.ruleRevision!,updatedAt:'2026-12-11T00:00:00.000Z'}),'changed');
+ assert.equal(housingRuleState(projectHousingSources([{...fixture,rule_version:'injected text'}]).ruleRevision),'unknown');
+ assert.equal(housingRuleState(null),'unknown');
 });

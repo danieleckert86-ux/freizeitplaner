@@ -1,0 +1,16 @@
+.section{margin:28px 0 42px}
+.heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.heading h2{margin:0}
+.heading p{margin:4px 0 0;color:#506657}
+.symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#dce9db;color:#2b4638}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.card,.empty{border:1px solid #dfe3d9;border-radius:12px;background:#fffefa;padding:16px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.meta,.card time{font-size:13px;color:#516456}
+.card h3{margin:2px 0;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.card time{margin-bottom:8px}
+.actions{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.actions a,.actions button{display:inline-flex;align-items:center;gap:5px;border:1px solid #dfe3d9;border-radius:7px;min-height:40px;padding:7px 10px;font:inherit;font-size:13px;color:#2b4638;background:transparent}
+.actions a{background:#e8f0e5;font-weight:700}
+.actions a:hover,.actions button:hover{background:#dce9db}
+.empty{color:#506657;line-height:1.55}

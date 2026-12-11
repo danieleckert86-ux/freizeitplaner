@@ -19,7 +19,7 @@ function nameOf(row:Record<string,unknown>):string|null{
 }
 
 function safeDate(value:unknown):string|null{
-  return typeof value==='string' && Number.isFinite(Date.parse(value)) ? value : null;
+  return typeof value==='string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
 }
 
 export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{

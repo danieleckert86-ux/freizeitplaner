@@ -82,7 +82,8 @@ function SearchRules({kind,revision}:{kind:RadarKind;revision:RadarInfo['ruleRev
         <ul>
           <li>Kaufangebote für Häuser, Wohnungen und Grundstücke in Augsburg.</li>
           <li>Nur zugeordnete A-, B- und C-Lagen. Randlagen wie Lechhausen, Haunstetten und Hochzoll werden nicht angezeigt.</li>
-          <li>Lage, Grundriss und nutzbarer Garten zählen. Unklare Gartenangaben oder Verfügbarkeit können als Prüfkandidat erscheinen.</li>
+          <li>Privat nutzbarer Garten oder große private Dachterrasse (ab etwa 20 m²). Unklare Angaben zum Außenbereich oder zur Verfügbarkeit können als Prüfkandidat erscheinen.</li>
+          <li>Grundriss und Mikrolage werden bei Favoriten vertieft geprüft. Keine Punktwertung.</li>
           <li>Sanierungsbedarf schließt ein Angebot nicht automatisch aus.</li>
           <li>Portale, private Angebote, lokale Makler und weitere öffentliche Quellen werden geprüft. Nachweislich verkaufte oder deaktivierte Angebote werden ausgeschlossen.</li>
         </ul>

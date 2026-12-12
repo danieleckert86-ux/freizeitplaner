@@ -49,5 +49,5 @@ export function summarizeHousing(sources:HousingSource[]){
 
 export function housingRuleState(revision:RuleRevision|null){
   if(!revision)return 'unknown';
-  return revision.version==='3.4'&&revision.updatedAt==='2026-12-12T09:26:01.884Z'?'current':'changed';
+  return revision.version==='3.5'&&revision.updatedAt==='2026-12-12T09:27:53.064Z'?'current':'changed';
 }

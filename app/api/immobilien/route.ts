@@ -1,33 +1,63 @@
 import {NextResponse} from 'next/server';
-import {visibleHousingListings} from '../../../lib/housing-location';
+import {housingLocation,visibleHousingListings} from '../../../lib/housing-location';
+import {hiddenHousingQuery,housingActionQuery,parseHousingAction,type HiddenHousing} from '../../../lib/housing-visibility';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
-export async function GET(){
+const privateHeaders={'Cache-Control':'private, no-store'};
+
+async function databaseRequest(connection:string,query:string,params:string[]){
+ const response=await fetch('https://'+new URL(connection).hostname+'/sql',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},
+  body:JSON.stringify({query,params}),cache:'no-store',signal:AbortSignal.timeout(12000),
+ });
+ if(!response.ok)throw Error('Database unavailable');
+ const data=await response.json();
+ if(!Array.isArray(data.rows))throw Error('Database response invalid');
+ return data.rows;
+}
+
+export async function GET(request:Request){
+ const hidden=new URL(request.url).searchParams.get('ausgeblendet')==='1';
+ if(hidden&&(process.env.VERCEL_ENV==='preview'||request.headers.get('sec-fetch-site')==='cross-site')){
+  return NextResponse.json({error:'Nicht erlaubt.'},{status:403,headers:privateHeaders});
+ }
  try{
   const connection=process.env.WOHNRADAR_DATABASE_URL;
   if(!connection) throw new Error('Missing configuration');
-  const host=new URL(connection).hostname;
+  if(hidden){
+   const {query,params}=hiddenHousingQuery();
+   const rows:Record<string,unknown>[]=await databaseRequest(connection,query,params);
+   const items:HiddenHousing[]=rows.map(row=>{
+    const district=typeof row.district==='string'?row.district:null;
+    const location=housingLocation(district);
+    return {id:String(row.id),category:String(row.category),title:String(row.title),district,
+      eligible:(row.eligible===true||row.eligible==='t')&&(location==='A'||location==='B'||location==='C')};
+   });
+   return NextResponse.json({items},{headers:privateHeaders});
+  }
   const query=`SELECT p.id::text, p.category,p.title,p.district,p.living_m2,p.plot_m2,p.garden_m2,p.garden_private,p.rooms,p.notes,p.score,p.first_seen,p.status,CASE WHEN p.status='reserved' OR l.status='reserved' THEN 'reserved' WHEN p.status='unverified' OR l.status='unverified' THEN 'unverified' ELSE 'active' END AS listing_status,l.status AS listing_availability,l.url,l.image_url,l.observed_price_eur AS price_eur,l.last_checked,s.name AS source FROM properties p JOIN LATERAL (SELECT * FROM listings WHERE property_id=p.id AND status IN ('active','unverified','reserved') ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserved' THEN 1 ELSE 2 END,last_checked DESC NULLS LAST,id DESC LIMIT 1) l ON true LEFT JOIN sources s ON s.id=l.source_id WHERE p.status IN ('active','reserved','unverified') AND p.user_decision IS DISTINCT FROM 'excluded' ORDER BY p.first_seen DESC,p.score DESC NULLS LAST`;
-  const r=await fetch('https://'+host+'/sql',{method:'POST',headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},body:JSON.stringify({query,params:[]}),cache:'no-store',signal:AbortSignal.timeout(12000)});
-  if(!r.ok)throw new Error('Database unavailable');
-  const data=await r.json();
-  return NextResponse.json({items:visibleHousingListings(data.rows??[])},{headers:{'Cache-Control':'no-store'}});
- }catch{return NextResponse.json({error:'Wohnradar ist gerade nicht erreichbar.'},{status:503});}
+  const rows=await databaseRequest(connection,query,[]);
+  return NextResponse.json({items:visibleHousingListings(rows)},{headers:{'Cache-Control':'no-store'}});
+ }catch{return NextResponse.json({error:hidden?'Ausgeblendete Immobilien sind gerade nicht erreichbar.':'Wohnradar ist gerade nicht erreichbar.'},{status:503,headers:privateHeaders});}
 }
 
 export async function POST(request:Request){
- const headers={'Cache-Control':'private, no-store'};
+ const headers=privateHeaders;
  let sameOrigin=false;
  try{const origin=new URL(request.headers.get('origin')||'');sameOrigin=origin.host===(request.headers.get('host')||new URL(request.url).host)&&['http:','https:'].includes(origin.protocol)&&(process.env.VERCEL!=='1'||origin.protocol==='https:');}catch{}
  if(!sameOrigin||request.headers.get('sec-fetch-site')==='cross-site'||process.env.VERCEL_ENV==='preview')return NextResponse.json({error:'Nicht erlaubt.'},{status:403,headers});
  if(!request.headers.get('content-type')?.startsWith('application/json'))return NextResponse.json({error:'JSON erwartet.'},{status:415,headers});
- let id:string;
- try{const raw=await request.text();if(raw.length>1024)throw Error();const body=JSON.parse(raw);if(typeof body.id!=='string'||!/^[1-9][0-9]{0,17}$/.test(body.id))throw Error();id=body.id;}catch{return NextResponse.json({error:'Ungültige Immobilie.'},{status:400,headers});}
+ const parsed=parseHousingAction(await request.text().catch(()=>''));
+ if(!parsed)return NextResponse.json({error:'Ungültige Immobilienaktion.'},{status:400,headers});
+ const {id,action}=parsed;
  try{
- const connection=process.env.WOHNRADAR_DATABASE_URL;if(!connection)throw Error();
- const query="UPDATE properties SET user_decision='excluded',user_reason=CASE WHEN user_decision='excluded' THEN user_reason ELSE 'Manuell im Freizeitblick ausgeblendet' END WHERE id=$1::bigint RETURNING id::text";
- const r=await fetch('https://'+new URL(connection).hostname+'/sql',{method:'POST',headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},body:JSON.stringify({query,params:[id]}),cache:'no-store',signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error();const data=await r.json();if(!data.rows?.length)return NextResponse.json({error:'Immobilie nicht gefunden.'},{status:404,headers});
- return NextResponse.json({ok:true},{headers});
- }catch{return NextResponse.json({error:'Ausblenden konnte nicht gespeichert werden.'},{status:503,headers});}
+  const connection=process.env.WOHNRADAR_DATABASE_URL;if(!connection)throw Error();
+  const {query,params}=housingActionQuery(action,id);
+  const rows=await databaseRequest(connection,query,params);
+  if(!rows.length)return NextResponse.json({error:action==='restore'
+   ?'Diese Immobilie ist nicht über Freizeitblick ausgeblendet.'
+   :'Diese Immobilie konnte nicht über Freizeitblick ausgeblendet werden.'},{status:404,headers});
+  return NextResponse.json({ok:true},{headers});
+ }catch{return NextResponse.json({error:action==='restore'?'Wieder einblenden konnte nicht gespeichert werden.':'Ausblenden konnte nicht gespeichert werden.'},{status:503,headers});}
 }

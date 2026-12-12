@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {visibleHousingListings} from '../../../lib/housing-location';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 export async function GET(){
@@ -10,7 +11,7 @@ export async function GET(){
   const r=await fetch('https://'+host+'/sql',{method:'POST',headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},body:JSON.stringify({query,params:[]}),cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw new Error('Database unavailable');
   const data=await r.json();
-  return NextResponse.json({items:data.rows??[]},{headers:{'Cache-Control':'no-store'}});
+  return NextResponse.json({items:visibleHousingListings(data.rows??[])},{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({error:'Wohnradar ist gerade nicht erreichbar.'},{status:503});}
 }
 

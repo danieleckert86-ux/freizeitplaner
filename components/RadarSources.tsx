@@ -78,9 +78,10 @@ function SearchRules({kind,revision}:{kind:RadarKind;revision:RadarInfo['ruleRev
       </ul>
     </>:<>
       {state==='current'?<>
-        <p>Aktuelle Playbook-Version {revision?.version}. Kurzfassung geprüft am 11.12.2026.</p>
+        <p>Aktuelle Playbook-Version {revision?.version}. Kurzfassung geprüft am 12.12.2026.</p>
         <ul>
           <li>Kaufangebote für Häuser, Wohnungen und Grundstücke in Augsburg.</li>
+          <li>Nur zugeordnete A-, B- und C-Lagen. Randlagen wie Lechhausen, Haunstetten und Hochzoll werden nicht angezeigt.</li>
           <li>Lage, Grundriss und nutzbarer Garten zählen. Unklare Gartenangaben oder Verfügbarkeit können als Prüfkandidat erscheinen.</li>
           <li>Sanierungsbedarf schließt ein Angebot nicht automatisch aus.</li>
           <li>Portale, private Angebote, lokale Makler und weitere öffentliche Quellen werden geprüft. Nachweislich verkaufte oder deaktivierte Angebote werden ausgeschlossen.</li>

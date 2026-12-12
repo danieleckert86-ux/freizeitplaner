@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {housingRuleState,projectHousingSources,projectJobSources,summarizeHousing,summarizeHousingProgress} from '../lib/radar-sources.ts';
+import {housingRuleState,projectHousingSources,projectJobSources,projectReorientationCoverage,summarizeHousing,summarizeHousingProgress,summarizeRadarSources} from '../lib/radar-sources.ts';
 
 test('Job coverage shows final, partial and open sources without private journal data',()=>{
  const data=projectJobSources([
@@ -59,4 +59,35 @@ test('Housing calls a run live only with an open run and a current lease',()=>{
  assert.equal(projectHousingSources([{...row,activity_state:'failed',activity_finished_at:'2026-12-12T10:01:00Z'}]).run?.state,'failed');
  assert.equal(projectHousingSources([{...row,activity_state:'completed',activity_finished_at:'2026-12-12T10:01:00Z'}]).run?.state,'completed');
  assert.equal(projectHousingSources([]).run?.state,'never');
+});
+
+test('Jobs run banner shows a completed audit with gaps and does not invent a live lease',()=>{
+ const started='2026-12-12T12:34:25Z', finished='2026-12-12T13:29:28Z';
+ const rows=[
+  {name:'A',status:'checked',run_started_at:started,run_finished_at:finished,run_observed_at:'2026-12-12T14:00:00Z'},
+  {name:'B',status:'partial'},{name:'C',status:'not_scheduled'},
+ ];
+ const data=projectJobSources(rows);
+ assert.equal(data.run?.state,'partial');
+ assert.equal(data.run?.observedAt,'2026-12-12T14:00:00.000Z');
+ assert.deepEqual(summarizeRadarSources(data.sources),{checked:1,processed:2,scheduled:2,monitored:0});
+ assert.equal(projectJobSources([{...rows[0],run_finished_at:null},...rows.slice(1)]).run?.state,'unknown');
+ assert.equal(projectJobSources([{...rows[0]},rows[2]]).run?.state,'completed');
+ assert.equal(projectJobSources([{...rows[0],status:'failed'},rows[2]]).run?.state,'failed');
+ assert.equal(projectJobSources([{name:'No run',status:'not_scheduled'}]).run?.state,'never');
+});
+
+test('Neuorientierung preserves source details and does not count monitor-only as fully checked',()=>{
+ const now='2026-12-12T16:00:00Z';
+ const sources=[
+  {source_key:'plants',name:'Pflanzenzucht',url:'https://example.test/',track:'plants',kind:'employer_monitor',status:'monitor_checked',last_checked:now,evidence:'Keine öffentliche Stellenliste.'},
+  {source_key:'applied',name:'Labor',url:'https://example.test/jobs',track:'applied',kind:'jobs',status:'checked',last_checked:now,evidence:null},
+ ] as const;
+ const run={id:'1',started_at:now,finished_at:now,status:'partial',source_count:52,checked_count:33,monitor_count:13,partial_count:6,blocked_count:0,confirmed_count:0,review_count:2};
+ const data=projectReorientationCoverage({sources:[...sources],items:[],run});
+ assert.equal(data.run?.state,'partial');
+ assert.deepEqual(data.totals,{checked:33,monitored:13,processed:52,scheduled:52});
+ assert.deepEqual(summarizeRadarSources(data.sources),{checked:1,monitored:1,processed:2,scheduled:2});
+ assert.deepEqual(data.sources[1],{key:'plants',name:'Pflanzenzucht',status:'monitor_checked',checkedAt:'2026-12-12T16:00:00.000Z',href:'https://example.test/',track:'plants',evidence:'Keine öffentliche Stellenliste.'});
+ assert.equal(projectReorientationCoverage({sources:[...sources],items:[],run:{...run,status:'running',finished_at:null}}).run?.state,'unknown');
 });

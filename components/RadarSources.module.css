@@ -24,3 +24,6 @@
 .runBanner[data-state=partial]{border-left-color:#986112}
 .runBanner[data-state=completed]{border-left-color:#38704d}
 .runBanner[data-state=failed]{border-left-color:#a84637}
+.sourceLink{text-decoration:underline;text-underline-offset:2px}
+.sourceLink svg{vertical-align:middle}
+.evidence{display:block;color:#546459;font-size:11px;line-height:1.45;margin:2px 0 5px}

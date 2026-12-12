@@ -1,3 +1,5 @@
+import type {ReorientationFeed, Track} from './neuorientierung-feed';
+
 export const housingStatus = {
   partial:'Teilweise geprüft',
   blocked:'Gesperrt',
@@ -8,13 +10,21 @@ export const housingStatus = {
   not_scheduled:'Für diesen Lauf nicht eingeplant',
 } as const;
 export type HousingStatus=keyof typeof housingStatus;
-export type RadarKind='jobs'|'housing';
+export type RemoteRadarKind='jobs'|'housing';
+export type RadarKind=RemoteRadarKind|'neuorientierung';
 export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null};
 export type RuleRevision={version:string;updatedAt:string};
 export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'never';
 export type HousingRun={state:HousingRunState;startedAt:string|null;finishedAt:string|null;observedAt:string|null;coverageMatchesRun:boolean};
 export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
 export type JobInfo=RadarInfo & {names:string[]};
+export type CoverageStatus=HousingStatus|'monitor_checked';
+export type CoverageSource=Omit<HousingSource,'status'> & {status:CoverageStatus; key?:string; href?:string; track?:Track; evidence?:string|null};
+export type CoverageTotals={checked:number; scheduled:number; processed:number; monitored:number};
+export type CoverageInfo=Omit<RadarInfo,'sources'> & {sources:CoverageSource[]; totals?:CoverageTotals};
+export const coverageLabels={...housingStatus,monitor_checked:'Betriebsseiten ohne öffentliche Stellenliste'} as const;
+export const coverageOrder:CoverageStatus[]=['partial','blocked','failed','in_progress','not_checked','checked','monitor_checked','not_scheduled'];
+export const reorientationTracks:Record<Track,string>={plants:'Pflanzenzucht',applied:'Angewandte Fachrollen'};
 
 function nameOf(row:Record<string,unknown>):string|null{
   const {name}=row;
@@ -34,7 +44,13 @@ export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{
     byName.set(name,{name,status,checkedAt:safeDate(row.checked_at)});
   }
   const sources=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  return {names:sources.map(x=>x.name),sources,ruleRevision:null,startedAt:safeDate(rows[0]?.run_started_at),finishedAt:safeDate(rows[0]?.run_finished_at)};
+  const first=rows[0], startedAt=safeDate(first?.run_started_at), finishedAt=safeDate(first?.run_finished_at);
+  const {checked,scheduled}=summarizeHousing(sources);
+  const failed=sources.filter(x=>x.status==='failed').length;
+  const state:HousingRunState=!startedAt?'never':!finishedAt||!scheduled?'unknown':
+    checked===scheduled?'completed':failed===scheduled?'failed':'partial';
+  return {names:sources.map(x=>x.name),sources,ruleRevision:null,startedAt,finishedAt,
+    run:{state,startedAt,finishedAt,observedAt:safeDate(first?.run_observed_at),coverageMatchesRun:startedAt!==null}};
 }
 
 export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
@@ -73,4 +89,26 @@ export function summarizeHousingProgress(sources:HousingSource[]){
 export function housingRuleState(revision:RuleRevision|null){
   if(!revision)return 'unknown';
   return revision.version==='3.6'&&revision.updatedAt==='2026-12-12T09:30:26.209Z'?'current':'changed';
+}
+
+export function summarizeRadarSources(sources:CoverageSource[]):CoverageTotals{
+  return {checked:sources.filter(x=>x.status==='checked').length,
+    scheduled:sources.filter(x=>x.status!=='not_scheduled').length,
+    processed:sources.filter(x=>['checked','partial','blocked','failed','monitor_checked'].includes(x.status)).length,
+    monitored:sources.filter(x=>x.status==='monitor_checked').length};
+}
+
+export function projectReorientationCoverage(data:ReorientationFeed):CoverageInfo{
+  const {run}=data;
+  const startedAt=safeDate(run?.started_at), finishedAt=safeDate(run?.finished_at);
+  const state:HousingRunState=!startedAt?'never':!finishedAt?'unknown':
+    run?.status==='partial'?'partial':run?.status==='completed'?'completed':run?.status==='failed'?'failed':'unknown';
+  const totals=run?{checked:run.checked_count,scheduled:run.source_count,monitored:run.monitor_count,
+    processed:run.checked_count+run.monitor_count+run.partial_count+run.blocked_count}:undefined;
+  const sources:CoverageSource[]=data.sources.map(source=>({
+    key:source.source_key,name:source.name,status:source.status,checkedAt:safeDate(source.last_checked),
+    href:source.url,track:source.track,evidence:source.evidence,
+  })).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  return {sources,startedAt,finishedAt,ruleRevision:null,totals,
+    run:{state,startedAt,finishedAt,observedAt:null,coverageMatchesRun:startedAt!==null}};
 }

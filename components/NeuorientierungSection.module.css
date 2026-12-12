@@ -6,16 +6,11 @@
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .filters button{min-height:42px;border:1px solid #c2cec0;border-radius:9px;padding:8px 13px;background:#fffefa;color:inherit;font:inherit;cursor:pointer}
 .filters button[aria-pressed=true]{background:#dfecdb;border-color:#789477;font-weight:700}
-.coverage,.empty,.sources,.card{border:1px solid #dfe3d9;border-radius:12px;background:#fffefa;padding:16px}
-.coverage{margin-bottom:14px;font-size:14px}
-.coverage p,.card p,.sources p{margin:5px 0 0;color:#506657;line-height:1.55}
+.empty,.card{border:1px solid #dfe3d9;border-radius:12px;background:#fffefa;padding:16px}
+.card p{margin:5px 0 0;color:#506657;line-height:1.55}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
 .card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
 .card h3{font-size:18px}
 .card a{margin-top:auto;padding-top:6px}
 .meta{color:#506657;font-size:13px}
-.sources{margin-top:14px;overflow-wrap:anywhere}
-.sources summary{font-weight:700;cursor:pointer;min-height:32px}
-.sources ul{list-style:none;padding:0;margin:5px 0 0}
-.sources li{padding:10px 0;border-top:1px solid #dfe3d9}
-.sources a,.card a{display:inline-flex;gap:5px;align-items:center;text-decoration:underline;font-weight:700}
+.card a{display:inline-flex;gap:5px;align-items:center;text-decoration:underline;font-weight:700}

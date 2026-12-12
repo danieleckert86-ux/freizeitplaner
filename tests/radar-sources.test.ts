@@ -2,12 +2,19 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {housingRuleState,projectHousingSources,projectJobSources,summarizeHousing} from '../lib/radar-sources.ts';
 
-test('Job source names are the only public fields',()=>{
-  assert.deepEqual(projectJobSources([
-    {name:'KUKA Group',profile:'private',note:'private',url:'https://example.test'},
-    {name:'Ambu',location:'private'}, {name:'KUKA Group'}, {name:'https://example.test'},
-    {name:'bad\nname'}, {name:null},
-  ]),{names:['Ambu','KUKA Group']});
+test('Job coverage shows final, partial and open sources without private journal data',()=>{
+ const data=projectJobSources([
+  {name:'KUKA Group',status:'checked',checked_at:'2026-12-11T15:41:04.074Z',run_started_at:'2026-12-11T15:20:00Z',profile:'private',note:'private',url:'https://example.test'},
+  {name:'Ambu',status:'not_checked'},{name:'Redl Karton',status:'partial',checked_at:'2026-12-11T15:40:00Z'},
+  {name:'Not scheduled',status:'not_scheduled'},{name:'https://example.test'},{name:'KUKA Group'},
+ ]);
+ assert.deepEqual(data.names,['Ambu','KUKA Group','Not scheduled','Redl Karton']);
+ assert.deepEqual(data.sources.map(x=>x.status),['not_checked','checked','not_scheduled','partial']);
+ assert.equal(data.sources[1].checkedAt,'2026-12-11T15:41:04.074Z');
+ assert.equal(data.startedAt,'2026-12-11T15:20:00.000Z');
+ assert.equal(data.finishedAt,null);
+ assert.equal(JSON.stringify(data).includes('private'),false);
+ assert.deepEqual(summarizeHousing(data.sources),{checked:1,scheduled:3});
 });
 test('Housing gap and skipped scheduled cadence are distinct',()=>{
   const data=projectHousingSources([

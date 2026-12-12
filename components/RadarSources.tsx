@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {ChevronDown,Info} from 'lucide-react';
-import {housingRuleState,housingStatus,summarizeHousing,type HousingStatus,type RadarKind,type JobInfo,type RadarInfo} from '../lib/radar-sources';
+import {housingRuleState,housingStatus,summarizeHousing,type HousingStatus,type RadarKind,type RadarInfo} from '../lib/radar-sources';
 import styles from './RadarSources.module.css';
 
 const date=new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'});
@@ -10,7 +10,7 @@ export default function RadarSources({kind,refreshVersion}:{kind:RadarKind;refre
   const [open,setOpen]=useState(false);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState(false);
-  const [data,setData]=useState<JobInfo|RadarInfo|null>(null);
+  const [data,setData]=useState<RadarInfo|null>(null);
   const [retry,setRetry]=useState(0);
 
   useEffect(()=>{
@@ -28,22 +28,19 @@ export default function RadarSources({kind,refreshVersion}:{kind:RadarKind;refre
   return <details className={styles.root} onToggle={event=>setOpen(event.currentTarget.open)}>
     <summary className={styles.summary}>
       <Info size={16} aria-hidden="true"/>
-      <span>{kind==='jobs'?'Info: Durchsuchte Seiten':'Info: Quellen und Suchstand'}</span>
+      <span>Info: Quellen und Suchstand</span>
       <ChevronDown className={styles.chevron} size={16} aria-hidden="true"/>
     </summary>
     <div className={styles.panel}>
-      <SearchRules kind={kind} revision={data&&'ruleRevision' in data?data.ruleRevision:null}/>
+      <SearchRules kind={kind} revision={data?.ruleRevision??null}/>
       {loading?<p role="status">Quellen werden geladen …</p>:
         error?<p role="alert">Quellenübersicht ist gerade nicht erreichbar. <button type="button" className={styles.retry} onClick={()=>setRetry(x=>x+1)}>Erneut versuchen</button></p>:
-        data&&('names' in data ? <>
-          <h3>Regelmäßig durchsuchte Karriereseiten ({data.names.length})</h3>
-          {data.names.length?<ul className={styles.list}>{data.names.map(name=><li key={name}>{name}</li>)}</ul>:<p>Noch keine Quellen eingetragen.</p>}
-        </>:<HousingCoverage data={data}/>)}
+        data&&<SourceCoverage data={data} kind={kind}/>}
     </div>
   </details>;
 }
 
-function HousingCoverage({data}:{data:RadarInfo}){
+function SourceCoverage({data,kind}:{data:RadarInfo;kind:RadarKind}){
   const {checked,scheduled}=summarizeHousing(data.sources);
   return <>
     <h3>Quellen im letzten Suchlauf</h3>
@@ -52,12 +49,13 @@ function HousingCoverage({data}:{data:RadarInfo}){
       <time dateTime={data.finishedAt??data.startedAt}>{date.format(new Date(data.finishedAt??data.startedAt))} Uhr</time>
       {' · '}{checked} von {scheduled} eingeplanten Quellen vollständig geprüft.
     </p>:<p>Noch kein protokollierter Suchlauf.</p>}
+    {kind==='jobs'&&data.startedAt&&<p>{data.sources.filter(x=>x.status==='partial').length} teilweise geprüft · {data.sources.filter(x=>x.status==='not_checked'||x.status==='in_progress').length} offen.</p>}
     {(Object.keys(housingStatus) as HousingStatus[]).map(status=>{
       const sources=data.sources.filter(x=>x.status===status);
       if(!sources.length)return null;
       return <div key={status} className={styles.group}>
         <h4>{housingStatus[status]} ({sources.length})</h4>
-        <ul className={styles.list}>{sources.map(({name},i)=><li key={name+':'+i}>{name}</li>)}</ul>
+        <ul className={styles.list}>{sources.map(({name,checkedAt},i)=><li key={name+':'+i}>{name}{checkedAt&&<small className={styles.checkedAt}><time dateTime={checkedAt}>{date.format(new Date(checkedAt))} Uhr</time></small>}</li>)}</ul>
       </div>;
     })}
     {!data.sources.length&&<p>Noch keine Quellen eingetragen.</p>}

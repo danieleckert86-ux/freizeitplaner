@@ -9,10 +9,10 @@ export const housingStatus = {
 } as const;
 export type HousingStatus=keyof typeof housingStatus;
 export type RadarKind='jobs'|'housing';
-export type HousingSource={name:string;status:HousingStatus};
+export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null};
 export type RuleRevision={version:string;updatedAt:string};
 export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null};
-export type JobInfo={names:string[]};
+export type JobInfo=RadarInfo & {names:string[]};
 
 function nameOf(row:Record<string,unknown>):string|null{
   const {name}=row;
@@ -24,8 +24,15 @@ function safeDate(value:unknown):string|null{
 }
 
 export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{
-  return {names:[...new Set(rows.map(nameOf).filter((value):value is string=>value!==null))]
-    .sort((a,b)=>a.localeCompare(b,'de'))};
+  const byName=new Map<string,HousingSource>();
+  for (const row of rows) {
+    const name=nameOf(row);
+    if (!name || byName.has(name)) continue;
+    const status=typeof row.status==='string' && Object.hasOwn(housingStatus,row.status) ? row.status as HousingStatus : 'not_scheduled';
+    byName.set(name,{name,status,checkedAt:safeDate(row.checked_at)});
+  }
+  const sources=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  return {names:sources.map(x=>x.name),sources,ruleRevision:null,startedAt:safeDate(rows[0]?.run_started_at),finishedAt:safeDate(rows[0]?.run_finished_at)};
 }
 
 export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{

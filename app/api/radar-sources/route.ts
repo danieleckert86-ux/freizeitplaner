@@ -13,7 +13,7 @@ export async function GET(request:Request){
     if(!connection)throw Error();
     const host=new URL(connection).hostname;
     const query=area==='jobs'
-      ?'SELECT name FROM public.freizeitblick_job_sources ORDER BY name'
+      ?'SELECT name,status,checked_at,run_started_at,run_finished_at FROM public.freizeitblick_job_coverage ORDER BY name'
       :'SELECT q.name,q.status,q.run_started_at,q.run_finished_at,v.version AS rule_version,v.updated_at AS rule_updated_at FROM public.freizeitblick_housing_sources q LEFT JOIN public.freizeitblick_housing_rule_revision v ON true ORDER BY q.name';
     const response=await fetch('https://'+host+'/sql',{
       method:'POST',

@@ -15,3 +15,12 @@
 .retry{border:0;background:transparent;text-decoration:underline;color:inherit;padding:0}
 
 .checkedAt{display:block;color:#546459;font-size:11px}
+
+.runBanner{display:grid;gap:4px;padding:12px 14px;margin:12px 0 0;border:1px solid #dfe3d9;border-left:4px solid #697b70;border-radius:8px;background:#fffefa;color:#263c32;font-size:13px;line-height:1.45}
+.runBanner strong{font-size:16px}
+.runBanner small{color:#546459}
+.runBanner .retry{justify-self:start;cursor:pointer}
+.runBanner[data-state=running]{border-left-color:#3576aa}
+.runBanner[data-state=partial]{border-left-color:#986112}
+.runBanner[data-state=completed]{border-left-color:#38704d}
+.runBanner[data-state=failed]{border-left-color:#a84637}

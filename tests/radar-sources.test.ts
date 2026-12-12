@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {housingRuleState,projectHousingSources,projectJobSources,summarizeHousing} from '../lib/radar-sources.ts';
+import {housingRuleState,projectHousingSources,projectJobSources,summarizeHousing,summarizeHousingProgress} from '../lib/radar-sources.ts';
 
 test('Job coverage shows final, partial and open sources without private journal data',()=>{
  const data=projectJobSources([
@@ -38,4 +38,25 @@ test('Housing metadata never returns private text and exact revision guards publ
  assert.equal(housingRuleState({...data.ruleRevision!,updatedAt:'2026-12-11T00:00:00.000Z'}),'changed');
  assert.equal(housingRuleState(projectHousingSources([{...fixture,rule_version:'injected text'}]).ruleRevision),'unknown');
  assert.equal(housingRuleState(null),'unknown');
+});
+
+test('Housing run status separates a finished partial search from source coverage',()=>{
+ const started='2026-12-12T09:44:06.642Z', finished='2026-12-12T10:27:30.526Z';
+ const data=projectHousingSources([
+  {name:'A',status:'checked',run_started_at:started,activity_started_at:started,activity_finished_at:finished,activity_state:'partial',activity_live:'t',activity_observed_at:'2026-12-12T11:00:00Z',worker_token:'secret'},
+  {name:'B',status:'partial'},{name:'C',status:'not_scheduled'},
+ ]);
+ assert.deepEqual(data.run,{state:'partial',startedAt:started,finishedAt:finished,observedAt:'2026-12-12T11:00:00.000Z',coverageMatchesRun:true});
+ assert.deepEqual(summarizeHousingProgress(data.sources),{checked:1,processed:2,scheduled:2});
+ assert.equal(JSON.stringify(data).includes('secret'),false);
+});
+test('Housing calls a run live only with an open run and a current lease',()=>{
+ const row={name:'A',status:'in_progress',activity_state:'running',activity_started_at:'2026-12-12T10:00:00Z',run_started_at:'2026-12-12T09:00:00Z'};
+ assert.equal(projectHousingSources([{...row,activity_live:'t'}]).run?.state,'running');
+ assert.equal(projectHousingSources([{...row,activity_live:true}]).run?.coverageMatchesRun,false);
+ assert.equal(projectHousingSources([{...row,activity_live:'f'}]).run?.state,'unknown');
+ assert.equal(projectHousingSources([{...row,activity_live:null}]).run?.state,'unknown');
+ assert.equal(projectHousingSources([{...row,activity_state:'failed',activity_finished_at:'2026-12-12T10:01:00Z'}]).run?.state,'failed');
+ assert.equal(projectHousingSources([{...row,activity_state:'completed',activity_finished_at:'2026-12-12T10:01:00Z'}]).run?.state,'completed');
+ assert.equal(projectHousingSources([]).run?.state,'never');
 });

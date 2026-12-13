@@ -36,9 +36,14 @@ export async function GET(request:Request){
    });
    return NextResponse.json({items},{headers:privateHeaders});
   }
-  const query=`SELECT p.id::text, p.category,p.title,p.district,p.living_m2,p.plot_m2,p.garden_m2,p.garden_private,p.rooms,p.notes,p.score,p.first_seen,p.status,CASE WHEN p.status='reserved' OR l.status='reserved' THEN 'reserved' WHEN p.status='unverified' OR l.status='unverified' THEN 'unverified' ELSE 'active' END AS listing_status,l.status AS listing_availability,l.url,l.image_url,(${housingDisplayPrice}) AS price_eur,l.last_checked,s.name AS source FROM properties p JOIN LATERAL ${housingCurrentListing} LEFT JOIN public.freizeitblick_housing_rule_revision rules ON true LEFT JOIN sources s ON s.id=l.source_id WHERE p.status IN ('active','reserved','unverified') AND p.user_decision IS DISTINCT FROM 'excluded' AND (${housingBudgetMatches}) ORDER BY p.first_seen DESC,p.score DESC NULLS LAST`;
+  const query=`SELECT p.id::text, p.category,p.title,p.district,p.address,p.living_m2,p.plot_m2,p.garden_m2,p.garden_private,p.rooms,p.notes,p.score,p.first_seen,p.status,CASE WHEN p.status='reserved' OR l.status='reserved' THEN 'reserved' WHEN p.status='unverified' OR l.status='unverified' THEN 'unverified' ELSE 'active' END AS listing_status,l.status AS listing_availability,l.url,l.image_url,(${housingDisplayPrice}) AS price_eur,l.last_checked,s.name AS source FROM properties p JOIN LATERAL ${housingCurrentListing} LEFT JOIN public.freizeitblick_housing_rule_revision rules ON true LEFT JOIN sources s ON s.id=l.source_id WHERE p.status IN ('active','reserved','unverified') AND p.user_decision IS DISTINCT FROM 'excluded' AND (${housingBudgetMatches}) ORDER BY p.first_seen DESC,p.score DESC NULLS LAST`;
   const rows=await databaseRequest(connection,query,[]);
-  return NextResponse.json({items:visibleHousingListings(rows)},{headers:{'Cache-Control':'no-store'}});
+  const items=visibleHousingListings(rows).map(({address, ...row})=>({
+   ...row,
+   address:(row.location==='A'||row.location==='B')&&typeof address==='string'
+    && /^.+\s\d+[a-z]?(?:\s[a-z])?,\s*861\d{2}\s+Augsburg$/iu.test(address.trim()) ? address.trim() : null,
+  }));
+  return NextResponse.json({items},{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({error:hidden?'Ausgeblendete Immobilien sind gerade nicht erreichbar.':'Wohnradar ist gerade nicht erreichbar.'},{status:503,headers:privateHeaders});}
 }
 

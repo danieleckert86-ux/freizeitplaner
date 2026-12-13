@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {hiddenHousingQuery,housingActionQuery,parseHousingAction} from '../lib/housing-visibility.ts';
+import {housingBudgetMatches,housingCurrentListing,hiddenHousingQuery,housingActionQuery,parseHousingAction} from '../lib/housing-visibility.ts';
 
 test('legacy hide requests remain valid while restore accepts just one numeric property ID',()=>{
  assert.deepEqual(parseHousingAction('{"id":"12"}'),{id:'12',action:'hide'});
@@ -23,4 +23,15 @@ test('hidden list and restore use the same narrow provenance, with no private fi
  assert.match(hide.query,/jsonb_build_object\('decision',user_decision,'reason',user_reason\)/);
  assert.match(restore.query,/THEN 'undecided'/);
  assert.match(list.query,/SELECT p\.id::text,p\.category,p\.title,p\.district,/);
+});
+
+test('housing budgets use current listing price and leave land unchanged',()=>{
+ assert.match(housingBudgetMatches,/WHEN 'house' THEN .* BETWEEN 1 AND rules\.house_max_eur/);
+ assert.match(housingBudgetMatches,/WHEN 'apartment' THEN .* BETWEEN 1 AND rules\.apartment_max_eur/);
+ assert.match(housingBudgetMatches,/COALESCE\(l\.observed_price_eur,p\.price_eur\)/);
+ assert.match(housingBudgetMatches,/ELSE true END/);
+ assert.match(housingCurrentListing,/last_checked DESC NULLS LAST,id DESC LIMIT 1/);
+ const {query}=hiddenHousingQuery();
+ assert.ok(query.includes(housingBudgetMatches));
+ assert.ok(query.includes(housingCurrentListing));
 });

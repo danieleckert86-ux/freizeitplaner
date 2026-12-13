@@ -16,12 +16,21 @@ export function parseHousingAction(raw:string):{id:string;action:HousingAction}|
   }catch{return null;}
 }
 
+// Both views use the same current listing (do not pick a stale lower price).
+export const housingCurrentListing = `(SELECT * FROM listings WHERE property_id=p.id AND status IN ('active','unverified','reserved') ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserved' THEN 1 ELSE 2 END,last_checked DESC NULLS LAST,id DESC LIMIT 1) l ON true`;
+export const housingDisplayPrice = `CASE WHEN p.category IN ('house','apartment') THEN COALESCE(l.observed_price_eur,p.price_eur) ELSE l.observed_price_eur END`;
+export const housingBudgetMatches = `CASE p.category
+      WHEN 'house' THEN (${housingDisplayPrice}) BETWEEN 1 AND rules.house_max_eur
+      WHEN 'apartment' THEN (${housingDisplayPrice}) BETWEEN 1 AND rules.apartment_max_eur
+      ELSE true END`;
+
 export function hiddenHousingQuery(){
   return {
     query:`SELECT p.id::text,p.category,p.title,p.district,
-      (p.status IN ('active','reserved','unverified') AND EXISTS(
-         SELECT 1 FROM listings l WHERE l.property_id=p.id AND l.status IN ('active','reserved','unverified')
-       )) AS eligible FROM properties p
+      (p.status IN ('active','reserved','unverified') AND l.id IS NOT NULL AND COALESCE((${housingBudgetMatches}),false))
+        AS eligible FROM properties p
+      LEFT JOIN LATERAL ${housingCurrentListing}
+      LEFT JOIN public.freizeitblick_housing_rule_revision rules ON true
       WHERE p.user_decision='excluded' AND (p.user_reason=$1::text OR starts_with(p.user_reason,$2::text))
       ORDER BY p.first_seen DESC,p.id DESC`,
     params:[manualReason,snapshotPrefix],

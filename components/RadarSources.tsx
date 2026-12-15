@@ -28,7 +28,7 @@ function RemoteRadarSources({kind,refreshVersion}:{kind:RemoteRadarKind;refreshV
       if(request&&!request.signal.aborted)return;
       const current=new AbortController();
       request=current;
-      fetch('/api/radar-sources?area='+kind,{cache:'no-store',signal:current.signal})
+      fetch('/api/radar-sources?area='+kind,{cache:'no-store',signal:AbortSignal.any([current.signal,AbortSignal.timeout(16000)])})
         .then(async r=>{if(!r.ok)throw Error();const info=await r.json();if(!Array.isArray(info?.sources))throw Error();return info;})
         .then(info=>{if(!current.signal.aborted){setData(info);setError(false);}})
         .catch(()=>{if(!current.signal.aborted)setError(true);})
@@ -36,7 +36,9 @@ function RemoteRadarSources({kind,refreshVersion}:{kind:RemoteRadarKind;refreshV
     };
     setLoading(true);setError(false);fetchStatus();
     const timer=window.setInterval(()=>{if(document.visibilityState==='visible')fetchStatus();},20000);
-    return()=>{request?.abort();window.clearInterval(timer);};
+    const resume=()=>{if(document.visibilityState==='visible')fetchStatus();};
+    document.addEventListener('visibilitychange',resume);
+    return()=>{document.removeEventListener('visibilitychange',resume);request?.abort();window.clearInterval(timer);};
   },[kind,refreshVersion,retry]);
 
   return <RadarStatusPanel kind={kind} data={data} loading={loading} error={error} retry={()=>setRetry(x=>x+1)}/>;
@@ -70,12 +72,24 @@ function RunTime({value}:{value:string}){return <time dateTime={value}>{date.for
 
 function RunBanner({kind,data,loading,error,retry}:{kind:RadarKind;data:CoverageInfo|null;loading:boolean;error:boolean;retry:()=>void}){
   const run=error?undefined:data?.run;
+  const h=kind==='housing'&&!error?data?.health:undefined;
+  const stale=h&&run?.observedAt&&!run.finishedAt&&Date.parse(run.observedAt)-Date.parse(h.updated)>=900000;
   const {processed,scheduled,checked,monitored}=data?.totals??summarizeRadarSources(data?.sources??[]);
   return <section className={styles.runBanner} data-state={run?.state??'unknown'} aria-label={radarLabels[kind]}>
-    <strong role="status">{error?'Suchstatus gerade nicht erreichbar':run?runLabels[run.state]:loading?'Suchstatus wird geladen …':runLabels.unknown}</strong>
+    <strong role="status">{error?'Suchstatus gerade nicht erreichbar':stale?'Keine Aktivität seit mindestens 15 Minuten':h?.phase&&run&&!run.finishedAt?h.phase:run?runLabels[run.state]:loading?'Suchstatus wird geladen …':runLabels.unknown}</strong>
     {error?<button type="button" className={styles.retry} onClick={retry}>Erneut versuchen</button>:<>
+      {h&&<>
+        {run?.finishedAt&&run.startedAt&&<span>Start <RunTime value={run.startedAt}/></span>}
+        <span>Letzte Aktivität <RunTime value={h.updated}/></span>
+        {h.current&&<span>{h.phase==='Aktiv'?'In Prüfung':'Als Nächstes'} · {h.current}</span>}
+        <span>{h.processed} von {h.total} bearbeitet · {h.good} vollständig · {h.total-h.processed} offen · {h.limited} teilweise · {h.failed} gesperrt oder fehlgeschlagen</span>
+        {h.retries>0&&!run?.finishedAt&&<span>{h.retries} Nachprüfungen ausstehend</span>}
+        <span>{h.found} Immobilien im Lauf erfasst · {h.fresh} neu</span>
+        <small>{h.resumes} Fortsetzungen{h.recoveries!==null&&<> · {h.breaks} Unterbrechungen · {h.recoveries} Wiederanläufe</>}</small>
+        {h.issue&&<span>Hinweis · {h.issue}</span>}
+      </>}
       {run?.finishedAt?<span>Beendet: <RunTime value={run.finishedAt}/></span>:run?.startedAt&&<span>Gestartet: <RunTime value={run.startedAt}/>{run.state==='unknown'&&' · kein aktiver Lauf bestätigt'}</span>}
-      {run?.coverageMatchesRun&&scheduled>0&&<span>{processed} von {scheduled} Quellen bearbeitet · {checked} vollständig geprüft{monitored>0&&` · ${monitored} Betriebsseiten ohne Stellenliste gesichtet`}</span>}
+      {!h&&run?.coverageMatchesRun&&scheduled>0&&<span>{processed} von {scheduled} Quellen bearbeitet · {checked} vollständig geprüft{monitored>0&&` · ${monitored} Betriebsseiten ohne Stellenliste gesichtet`}</span>}
       {run?.observedAt&&<small>Suchstatus geprüft: <RunTime value={run.observedAt}/></small>}
     </>}
   </section>;

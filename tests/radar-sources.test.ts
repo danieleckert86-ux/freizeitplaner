@@ -91,3 +91,12 @@ test('Neuorientierung preserves source details and does not count monitor-only a
  assert.deepEqual(data.sources[1],{key:'plants',name:'Pflanzenzucht',status:'monitor_checked',checkedAt:'2026-12-12T16:00:00.000Z',href:'https://example.test/',track:'plants',evidence:'Keine öffentliche Stellenliste.'});
  assert.equal(projectReorientationCoverage({sources:[...sources],items:[],run:{...run,status:'running',finished_at:null}}).run?.state,'unknown');
 });
+
+test('Wohnradar separates activity from polling and rejects a false completion',()=>{
+ const updated='2026-12-15T10:00:00.000Z';
+ const info=projectHousingSources([{name:'Portal',activity_state:'completed',activity_finished_at:updated,activity_observed_at:'2026-12-15T11:00:00.000Z',updated,phase:'Mit Prüflücken',total:'52',good:'51',failed:'1',retries:'0',worker_token:'private'}]);
+ assert.equal(info.run?.state,'partial');
+ assert.equal(info.health?.updated,updated);
+ assert.equal(info.health?.failed,1);
+ assert.ok(!JSON.stringify(info).includes('private'));
+});

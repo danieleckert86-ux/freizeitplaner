@@ -16,7 +16,8 @@ export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|nu
 export type RuleRevision={version:string;updatedAt:string};
 export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'never';
 export type HousingRun={state:HousingRunState;startedAt:string|null;finishedAt:string|null;observedAt:string|null;coverageMatchesRun:boolean};
-export type RadarInfo={sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
+export type Health={updated:string;phase:string;current:string|null;issue:string|null;total:number;processed:number;good:number;failed:number;limited:number;retries:number;breaks:number;resumes:number;recoveries:number|null;found:number;fresh:number};
+export type RadarInfo={health?:Health;sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
 export type JobInfo=RadarInfo & {names:string[]};
 export type CoverageStatus=HousingStatus|'monitor_checked';
 export type CoverageSource=Omit<HousingSource,'status'> & {status:CoverageStatus; key?:string; href?:string; track?:Track; evidence?:string|null};
@@ -70,9 +71,18 @@ export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
   const aStarted=safeDate(first?.activity_started_at), aFinished=safeDate(first?.activity_finished_at);
   const active=first?.activity_live===true||first?.activity_live==='t';
   const raw=first?.activity_state;
-  const state:HousingRunState=aFinished?(raw==='failed'?'failed':raw==='partial'?'partial':raw==='completed'?'completed':'unknown'):
+  const updated=safeDate(first?.updated);
+  const health:Health|undefined=updated&&typeof first?.phase==='string'?{
+    updated,phase:first.phase,current:nameOf({name:first.current_source})||null,
+    issue:typeof first.issue==='string'?first.issue:null,
+    total:Number(first.total),processed:Number(first.processed),good:Number(first.good),
+    failed:Number(first.failed),limited:Number(first.limited),retries:Number(first.retries),
+    breaks:Number(first.breaks),resumes:Number(first.resumes),recoveries:first.recoveries==null?null:Number(first.recoveries),
+    found:Number(first.found_count),fresh:Number(first.new_count)
+  }:undefined;
+  const state:HousingRunState=aFinished?(raw==='failed'?'failed':raw==='partial'?'partial':raw==='completed'?(health&&(health.good!==health.total||health.retries>0)?'partial':'completed'):'unknown'):
     raw==='running'&&aStarted&&active?'running':aStarted?'unknown':'never';
-  return {sources,ruleRevision,startedAt,finishedAt:safeDate(first?.run_finished_at),run:{state,startedAt:aStarted,finishedAt:aFinished,observedAt:safeDate(first?.activity_observed_at),coverageMatchesRun:aStarted!==null&&aStarted===startedAt}};
+  return {...(health?{health}:{}),sources,ruleRevision,startedAt,finishedAt:safeDate(first?.run_finished_at),run:{state,startedAt:aStarted,finishedAt:aFinished,observedAt:safeDate(first?.activity_observed_at),coverageMatchesRun:aStarted!==null&&aStarted===startedAt}};
 }
 
 export function summarizeHousing(sources:HousingSource[]){

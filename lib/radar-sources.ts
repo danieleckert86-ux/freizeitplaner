@@ -12,7 +12,8 @@ export const housingStatus = {
 export type HousingStatus=keyof typeof housingStatus;
 export type RemoteRadarKind='jobs'|'housing';
 export type RadarKind=RemoteRadarKind|'neuorientierung';
-export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null};
+export type ListingCount={scope:'all'|'house'|'apartment'|'land';checked:number|null;total:number|null};
+export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null;listingCounts?:ListingCount[]};
 export type RuleRevision={version:string;updatedAt:string};
 export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'never';
 export type HousingRun={state:HousingRunState;startedAt:string|null;finishedAt:string|null;observedAt:string|null;coverageMatchesRun:boolean};
@@ -26,6 +27,30 @@ export type CoverageInfo=Omit<RadarInfo,'sources'> & {sources:CoverageSource[]; 
 export const coverageLabels={...housingStatus,monitor_checked:'Betriebsseiten ohne öffentliche Stellenliste'} as const;
 export const coverageOrder:CoverageStatus[]=['partial','blocked','failed','in_progress','not_checked','checked','monitor_checked','not_scheduled'];
 export const reorientationTracks:Record<Track,string>={plants:'Pflanzenzucht',applied:'Angewandte Fachrollen'};
+
+function listingCounts(value:unknown){
+  try{
+    const rows:unknown=typeof value==='string'?JSON.parse(value):value;
+    if(!Array.isArray(rows))return {};
+    const counts:ListingCount[]=rows.flatMap(row=>{
+      if(!row||!['all','house','apartment','land'].includes(row.scope))return [];
+      const safe=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:null;
+      const checked=safe(row.checked),total=safe(row.total);
+      if(checked===null&&total===null||checked!==null&&total!==null&&checked>total)return [];
+      return [{scope:row.scope,checked,total}];
+    });
+    return counts.length?{listingCounts:counts}:{};
+  }catch{return {};}
+}
+
+const listingNumber=new Intl.NumberFormat('de-DE');
+export function listingCountLabel(count?:ListingCount){
+  const checked=count?.checked??null,total=count?.total??null;
+  if(checked!==null&&total!==null)return `${listingNumber.format(checked)} von ${listingNumber.format(total)} Inseraten geprüft`;
+  if(checked!==null)return `${listingNumber.format(checked)} Inserate geprüft · Gesamtzahl unbekannt`;
+  if(total!==null)return `Geprüfte Anzahl unbekannt · ${listingNumber.format(total)} Inserate gefunden`;
+  return 'Geprüfte Anzahl und Gesamtzahl unbekannt';
+}
 
 function nameOf(row:Record<string,unknown>):string|null{
   const {name}=row;
@@ -42,7 +67,7 @@ export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{
     const name=nameOf(row);
     if (!name || byName.has(name)) continue;
     const status=typeof row.status==='string' && Object.hasOwn(housingStatus,row.status) ? row.status as HousingStatus : 'not_scheduled';
-    byName.set(name,{name,status,checkedAt:safeDate(row.checked_at)});
+    byName.set(name,{name,status,checkedAt:safeDate(row.checked_at),...listingCounts(row.listing_counts)});
   }
   const sources=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const first=rows[0], startedAt=safeDate(first?.run_started_at), finishedAt=safeDate(first?.run_finished_at);
@@ -61,7 +86,7 @@ export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
     if(!name)continue;
     const status=typeof row.status==='string' && Object.hasOwn(housingStatus,row.status) ? row.status as HousingStatus : 'not_checked';
     const checkedAt=safeDate(row.checked_at);
-    sources.push(checkedAt?{name,status,checkedAt}:{name,status});
+    sources.push({name,status,...(checkedAt?{checkedAt}:{}),...listingCounts(row.listing_counts)});
   }
   sources.sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const ver=rows[0]?.rule_version, updatedAt=safeDate(rows[0]?.rule_updated_at);

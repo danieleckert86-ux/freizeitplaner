@@ -100,3 +100,11 @@ test('Wohnradar separates activity from polling and rejects a false completion',
  assert.equal(info.health?.failed,1);
  assert.ok(!JSON.stringify(info).includes('private'));
 });
+
+test('listing counts are normalized and missing counts remain unknown',()=>{
+ const data=projectJobSources([{name:'One',status:'partial',listing_counts:'[{"scope":"all","checked":6,"total":12}]'},{name:'Two',status:'checked',listing_counts:'[{"scope":"all","checked":8,"total":4}]'}]);
+ assert.deepEqual(data.sources[0].listingCounts,[{scope:'all',checked:6,total:12}]);
+ assert.equal(data.sources[1].listingCounts,undefined);
+ const house=projectHousingSources([{name:'Housing',status:'partial',listing_counts:[{scope:'house',checked:null,total:171},{scope:'land',checked:0,total:0}]}]);
+ assert.deepEqual(house.sources[0].listingCounts,[{scope:'house',checked:null,total:171},{scope:'land',checked:0,total:0}]);
+});

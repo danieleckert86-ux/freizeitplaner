@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {ChevronDown,ExternalLink,Info} from 'lucide-react';
-import {coverageLabels,coverageOrder,housingRuleState,reorientationTracks,summarizeRadarSources,type CoverageInfo,type RadarKind,type RemoteRadarKind} from '../lib/radar-sources';
+import {listingCountLabel,coverageLabels,coverageOrder,housingRuleState,reorientationTracks,summarizeRadarSources,type CoverageInfo,type RadarKind,type RemoteRadarKind} from '../lib/radar-sources';
 import type {Track} from '../lib/neuorientierung-feed';
 import styles from './RadarSources.module.css';
 
@@ -115,9 +115,12 @@ function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;trac
       if(!sources.length)return null;
       return <div key={status} className={styles.group}>
         <h4>{coverageLabels[status]} ({sources.length})</h4>
-        <ul className={styles.list}>{sources.map(({name,checkedAt,key,href,track:sourceTrack,evidence},i)=><li key={key??name+':'+i}>
+        <ul className={styles.list}>{sources.map(({name,checkedAt,key,href,track:sourceTrack,evidence,listingCounts},i)=><li key={key??name+':'+i}>
           {href?<a className={styles.sourceLink} href={href} target="_blank" rel="noopener noreferrer">{name} <ExternalLink size={12} aria-hidden="true"/></a>:name}
           {(sourceTrack||checkedAt)&&<small className={styles.checkedAt}>{sourceTrack&&reorientationTracks[sourceTrack]}{sourceTrack&&checkedAt&&' · '}{checkedAt&&<RunTime value={checkedAt}/>}</small>}
+          {kind!=='neuorientierung'&&status!=='not_scheduled'&&<small className={styles.listingCounts}>
+            {listingCounts?.length?listingCounts.map(count=><span key={count.scope}>{count.scope==='all'?'':({house:'Häuser',apartment:'Wohnungen',land:'Grundstücke'} as const)[count.scope]+': '}{listingCountLabel(count)}</span>):listingCountLabel()}
+          </small>}
           {evidence&&<small className={styles.evidence}>{evidence}</small>}
         </li>)}</ul>
       </div>;

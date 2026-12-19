@@ -12,13 +12,19 @@ export async function GET(request:Request){
     const connection=process.env.WOHNRADAR_DATABASE_URL;
     if(!connection)throw Error();
     const host=new URL(connection).hostname;
-    const query=area==='jobs'
+    const coverageQuery=area==='jobs'
       ?'SELECT name,status,checked_at,run_started_at,run_finished_at,statement_timestamp() AS run_observed_at FROM public.freizeitblick_job_coverage ORDER BY name'
       :`WITH latest AS (SELECT id,run_state,started_at,finished_at FROM public.search_runs WHERE run_state <> 'legacy' OR cardinality(expected_source_ids)>0 ORDER BY started_at DESC NULLS LAST,id DESC LIMIT 1) SELECT h.*, q.name,q.status,q.checked_at,q.run_started_at,q.run_finished_at,v.version AS rule_version,v.updated_at AS rule_updated_at,r.run_state AS activity_state,r.started_at AS activity_started_at,r.finished_at AS activity_finished_at,clock_timestamp() AS activity_observed_at,EXISTS(SELECT 1 FROM public.wohnradar_worker w WHERE w.run_id=r.id AND w.lease_until>clock_timestamp()) AS activity_live FROM (SELECT 1) a LEFT JOIN public.freizeitblick_housing_sources q ON true LEFT JOIN public.freizeitblick_housing_rule_revision v ON true LEFT JOIN latest r ON true LEFT JOIN public.freizeitblick_run_health h ON h.id=r.id ORDER BY q.name`;
+    const query=`SELECT base.*, counts.listing_counts FROM (${coverageQuery}) base
+      LEFT JOIN LATERAL (
+        SELECT jsonb_agg(jsonb_build_object('scope',scope,'checked',checked_count,'total',total_count) ORDER BY scope) AS listing_counts
+        FROM public.freizeitblick_listing_coverage
+        WHERE area=$1 AND source_name=base.name AND run_started_at=base.run_started_at
+      ) counts ON TRUE ORDER BY base.name`;
     const response=await fetch('https://'+host+'/sql',{
       method:'POST',
       headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},
-      body:JSON.stringify({query,params:[]}),
+      body:JSON.stringify({query,params:[area]}),
       cache:'no-store',
       signal:AbortSignal.timeout(12000),
     });

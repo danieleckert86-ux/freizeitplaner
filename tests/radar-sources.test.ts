@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {housingRuleState,projectHousingSources,projectJobSources,projectReorientationCoverage,summarizeHousing,summarizeHousingProgress,summarizeRadarSources} from '../lib/radar-sources.ts';
+import {housingRuleState,listingCountLabel,projectHousingSources,projectJobSources,projectReorientationCoverage,summarizeHousing,summarizeHousingProgress,summarizeRadarSources} from '../lib/radar-sources.ts';
 
 test('Job coverage shows final, partial and open sources without private journal data',()=>{
  const data=projectJobSources([
@@ -107,4 +107,26 @@ test('listing counts are normalized and missing counts remain unknown',()=>{
  assert.equal(data.sources[1].listingCounts,undefined);
  const house=projectHousingSources([{name:'Housing',status:'partial',listing_counts:[{scope:'house',checked:null,total:171},{scope:'land',checked:0,total:0}]}]);
  assert.deepEqual(house.sources[0].listingCounts,[{scope:'house',checked:null,total:171},{scope:'land',checked:0,total:0}]);
+});
+
+test('email-alert counts are scoped without changing historic or catalog labels',()=>{
+ const data=projectHousingSources([{name:'Housing',status:'partial',listing_counts:[
+   {scope:'all',checked:0,total:0,basis:'email_alerts'},
+   {scope:'house',checked:1,total:2,basis:'email_alerts'},
+   {scope:'apartment',checked:null,total:3,basis:'email_alerts'},
+   {scope:'land',checked:4,total:null,basis:'email_alerts'},
+   {scope:'all',checked:1,total:2,basis:'portal_catalog'},
+   {scope:'all',checked:1,total:2,basis:'invalid'},
+ ]}]);
+ const counts=data.sources[0].listingCounts!;
+ assert.deepEqual(counts.map(listingCountLabel),[
+   '0 von 0 Inseraten geprüft · aus Suchmails',
+   '1 von 2 Inseraten geprüft · aus Suchmails',
+   'Geprüfte Anzahl unbekannt · 3 Inserate gefunden · aus Suchmails',
+   '4 Inserate geprüft · Gesamtzahl unbekannt · aus Suchmails',
+   '1 von 2 Inseraten geprüft',
+   '1 von 2 Inseraten geprüft',
+ ]);
+ assert.equal(counts[4].basis,'portal_catalog');
+ assert.equal(counts[5].basis,undefined);
 });

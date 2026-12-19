@@ -12,7 +12,7 @@ export const housingStatus = {
 export type HousingStatus=keyof typeof housingStatus;
 export type RemoteRadarKind='jobs'|'housing';
 export type RadarKind=RemoteRadarKind|'neuorientierung';
-export type ListingCount={scope:'all'|'house'|'apartment'|'land';checked:number|null;total:number|null};
+export type ListingCount={scope:'all'|'house'|'apartment'|'land';checked:number|null;total:number|null;basis?:'portal_catalog'|'email_alerts'};
 export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null;listingCounts?:ListingCount[]};
 export type RuleRevision={version:string;updatedAt:string};
 export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'never';
@@ -37,7 +37,8 @@ function listingCounts(value:unknown){
       const safe=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:null;
       const checked=safe(row.checked),total=safe(row.total);
       if(checked===null&&total===null||checked!==null&&total!==null&&checked>total)return [];
-      return [{scope:row.scope,checked,total}];
+      const basis=row.basis;
+      return [{scope:row.scope,checked,total,...(basis==='portal_catalog'||basis==='email_alerts'?{basis}:{})}];
     });
     return counts.length?{listingCounts:counts}:{};
   }catch{return {};}
@@ -46,9 +47,10 @@ function listingCounts(value:unknown){
 const listingNumber=new Intl.NumberFormat('de-DE');
 export function listingCountLabel(count?:ListingCount){
   const checked=count?.checked??null,total=count?.total??null;
-  if(checked!==null&&total!==null)return `${listingNumber.format(checked)} von ${listingNumber.format(total)} Inseraten geprüft`;
-  if(checked!==null)return `${listingNumber.format(checked)} Inserate geprüft · Gesamtzahl unbekannt`;
-  if(total!==null)return `Geprüfte Anzahl unbekannt · ${listingNumber.format(total)} Inserate gefunden`;
+  const suffix=count?.basis==='email_alerts'?' · aus Suchmails':'';
+  if(checked!==null&&total!==null)return `${listingNumber.format(checked)} von ${listingNumber.format(total)} Inseraten geprüft${suffix}`;
+  if(checked!==null)return `${listingNumber.format(checked)} Inserate geprüft · Gesamtzahl unbekannt${suffix}`;
+  if(total!==null)return `Geprüfte Anzahl unbekannt · ${listingNumber.format(total)} Inserate gefunden${suffix}`;
   return 'Geprüfte Anzahl und Gesamtzahl unbekannt';
 }
 

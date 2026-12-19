@@ -84,7 +84,7 @@ export default function ImmobilienSection({refreshVersion}:{refreshVersion:numbe
  }
 
  const visible=items.filter(i=>(category==='all'||i.category===category)&&(location==='all'||i.location===location));
- return <section aria-label="Immobilien"><h2>Immobilien</h2><RadarSources kind="housing" refreshVersion={refreshVersion}/>
+ return <section aria-label="Wohnradar"><RadarSources kind="housing" refreshVersion={refreshVersion}/>
   <nav className={`area-subtabs ${styles.views}`} aria-label="Immobilien anzeigen">
    <button type="button" aria-pressed={view==='visible'} onClick={()=>changeView('visible')}>Treffer</button>
    <button type="button" aria-pressed={view==='hidden'} onClick={()=>changeView('hidden')}>Ausgeblendete Immobilien</button>

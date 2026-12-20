@@ -12,13 +12,28 @@ export const housingStatus = {
 export type HousingStatus=keyof typeof housingStatus;
 export type RemoteRadarKind='jobs'|'housing';
 export type RadarKind=RemoteRadarKind|'neuorientierung';
-export type ListingCount={scope:'all'|'house'|'apartment'|'land';checked:number|null;total:number|null;basis?:'portal_catalog'|'email_alerts'};
-export type HousingSource={name:string;status:HousingStatus;checkedAt?:string|null;listingCounts?:ListingCount[]};
+const housingReasons={
+  access_blocked:'Der Zugriff wurde von der Quelle blockiert.',
+  technical_error:'Technischer Fehler beim Abruf.',
+  pagination_incomplete:'Nicht alle Ergebnisseiten waren erreichbar.',
+  total_unavailable:'Die Quelle lieferte keine verifizierbare Gesamtzahl.',
+  detail_unavailable:'Nicht alle Inseratdetails waren überprüfbar.',
+  email_access_unavailable:'Die Suchmails waren nicht zugänglich.',
+  email_window_partial:'Der Suchmail-Zeitraum war nur teilweise prüfbar.',
+  not_yet_checked:'Die Prüfung steht noch aus.',
+  source_unreachable:'Die Quelle war nicht erreichbar.',
+  timeout:'Die Quelle antwortete nicht rechtzeitig.',
+} as const;
+function reasonOf(input:unknown){
+  return typeof input==='string'&&Object.hasOwn(housingReasons,input)?housingReasons[input as keyof typeof housingReasons]:undefined;
+}
+export type ListingCount={scope:'all'|'house'|'apartment'|'land';checked:number|null;total:number|null;basis?:'portal_catalog'|'email_alerts';checkedAt?:string;status?:HousingStatus;reason?:string};
+export type HousingSource={name:string;status:HousingStatus;reason?:string;checkedAt?:string|null;listingCounts?:ListingCount[]};
 export type RuleRevision={version:string;updatedAt:string};
 export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'never';
 export type HousingRun={state:HousingRunState;startedAt:string|null;finishedAt:string|null;observedAt:string|null;coverageMatchesRun:boolean};
 export type Health={updated:string;phase:string;current:string|null;issue:string|null;total:number;processed:number;good:number;failed:number;limited:number;retries:number;breaks:number;resumes:number;recoveries:number|null;found:number;fresh:number};
-export type RadarInfo={health?:Health;sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
+export type RadarInfo={health?:Health;mixedSourceRuns?:boolean;sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
 export type JobInfo=RadarInfo & {names:string[]};
 export type CoverageStatus=HousingStatus|'monitor_checked';
 export type CoverageSource=Omit<HousingSource,'status'> & {status:CoverageStatus; key?:string; href?:string; track?:Track; evidence?:string|null};
@@ -28,7 +43,7 @@ export const coverageLabels={...housingStatus,monitor_checked:'Betriebsseiten oh
 export const coverageOrder:CoverageStatus[]=['partial','blocked','failed','in_progress','not_checked','checked','monitor_checked','not_scheduled'];
 export const reorientationTracks:Record<Track,string>={plants:'Pflanzenzucht',applied:'Angewandte Fachrollen'};
 
-function listingCounts(value:unknown){
+function listingCounts(value:unknown,housing=false){
   try{
     const rows:unknown=typeof value==='string'?JSON.parse(value):value;
     if(!Array.isArray(rows))return {};
@@ -36,9 +51,12 @@ function listingCounts(value:unknown){
       if(!row||!['all','house','apartment','land'].includes(row.scope))return [];
       const safe=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:null;
       const checked=safe(row.checked),total=safe(row.total);
-      if(checked===null&&total===null||checked!==null&&total!==null&&checked>total)return [];
+      const status:HousingStatus|undefined=housing&&typeof row.status==='string'&&Object.hasOwn(housingStatus,row.status)?row.status:undefined;
+      const checkedAt=housing?safeDate(row.checkedAt):null;
+      const reason=housing?reasonOf(row.reasonCode):undefined;
+      if(checked===null&&total===null&&!status&&!checkedAt&&!reason||checked!==null&&total!==null&&checked>total)return [];
       const basis=row.basis;
-      return [{scope:row.scope,checked,total,...(basis==='portal_catalog'||basis==='email_alerts'?{basis}:{})}];
+      return [{scope:row.scope,checked,total,...(status?{status}:{}),...(checkedAt?{checkedAt}:{}),...(reason?{reason}:{}),...(basis==='portal_catalog'||basis==='email_alerts'?{basis}:{})}];
     });
     return counts.length?{listingCounts:counts}:{};
   }catch{return {};}
@@ -51,7 +69,7 @@ export function listingCountLabel(count?:ListingCount){
   if(checked!==null&&total!==null)return `${listingNumber.format(checked)} von ${listingNumber.format(total)} Inseraten geprüft${suffix}`;
   if(checked!==null)return `${listingNumber.format(checked)} Inserate geprüft · Gesamtzahl unbekannt${suffix}`;
   if(total!==null)return `Geprüfte Anzahl unbekannt · ${listingNumber.format(total)} Inserate gefunden${suffix}`;
-  return 'Geprüfte Anzahl und Gesamtzahl unbekannt';
+  return 'Geprüfte Anzahl und Gesamtzahl unbekannt'+suffix;
 }
 
 function nameOf(row:Record<string,unknown>):string|null{
@@ -88,13 +106,17 @@ export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
     if(!name)continue;
     const status=typeof row.status==='string' && Object.hasOwn(housingStatus,row.status) ? row.status as HousingStatus : 'not_checked';
     const checkedAt=safeDate(row.checked_at);
-    sources.push({name,status,...(checkedAt?{checkedAt}:{}),...listingCounts(row.listing_counts)});
+    const reason=reasonOf(row.reason_code);
+    sources.push({name,status,...(checkedAt?{checkedAt}:{}),...(reason?{reason}:{}),...listingCounts(row.listing_counts,true)});
   }
   sources.sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const ver=rows[0]?.rule_version, updatedAt=safeDate(rows[0]?.rule_updated_at);
   const ruleRevision=typeof ver==='string' && /^\d{1,4}(?:\.\d{1,4}){0,3}$/.test(ver) && updatedAt?{version:ver,updatedAt}:null;
   const first=rows[0];
-  const startedAt=safeDate(first?.run_started_at);
+  const sourceRuns=[...new Set(rows.map(row=>safeDate(row.run_started_at)).filter((date):date is string=>date!==null))].sort();
+  const startedAt=sourceRuns.at(-1)??null;
+  const finishedAt=safeDate(rows.find(row=>safeDate(row.run_started_at)===startedAt)?.run_finished_at);
+  const mixedSourceRuns=sourceRuns.length>1;
   const aStarted=safeDate(first?.activity_started_at), aFinished=safeDate(first?.activity_finished_at);
   const active=first?.activity_live===true||first?.activity_live==='t';
   const raw=first?.activity_state;
@@ -109,7 +131,7 @@ export function projectHousingSources(rows:Record<string,unknown>[]):RadarInfo{
   }:undefined;
   const state:HousingRunState=aFinished?(raw==='failed'?'failed':raw==='partial'?'partial':raw==='completed'?(health&&(health.good!==health.total||health.retries>0)?'partial':'completed'):'unknown'):
     raw==='running'&&aStarted&&active?'running':aStarted?'unknown':'never';
-  return {...(health?{health}:{}),sources,ruleRevision,startedAt,finishedAt:safeDate(first?.run_finished_at),run:{state,startedAt:aStarted,finishedAt:aFinished,observedAt:safeDate(first?.activity_observed_at),coverageMatchesRun:aStarted!==null&&aStarted===startedAt}};
+  return {...(health?{health}:{}),sources,ruleRevision,startedAt,finishedAt,...(mixedSourceRuns?{mixedSourceRuns}:{}),run:{state,startedAt:aStarted,finishedAt:aFinished,observedAt:safeDate(first?.activity_observed_at),coverageMatchesRun:!mixedSourceRuns&&aStarted!==null&&aStarted===startedAt}};
 }
 
 export function summarizeHousing(sources:HousingSource[]){

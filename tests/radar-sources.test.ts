@@ -130,3 +130,19 @@ test('email-alert counts are scoped without changing historic or catalog labels'
  assert.equal(counts[4].basis,'portal_catalog');
  assert.equal(counts[5].basis,undefined);
 });
+
+test('housing coverage keeps per-source timestamps, label codes and mixed search runs distinct',()=>{
+ const rows=[
+  {name:'A',status:'partial',run_started_at:'2026-12-19',reason_code:'pagination_incomplete',listing_counts:[{scope:'house',status:'blocked',reasonCode:'source_unreachable',checkedAt:'2026-12-19T13:00Z',checked:null,total:null}]},
+  {name:'B',status:'blocked',run_started_at:'2026-12-20',reason_code:'private account',activity_started_at:'2026-12-20'},
+ ];
+ const data=projectHousingSources(rows);
+ assert.equal(data.mixedSourceRuns,true);
+ assert.equal(data.startedAt,'2026-12-20T00:00:00.000Z');
+ assert.equal(data.run?.coverageMatchesRun,false);
+ assert.equal(data.sources[0].reason,'Nicht alle Ergebnisseiten waren erreichbar.');
+ assert.equal(data.sources[0].listingCounts?.[0].status,'blocked');
+ assert.equal(data.sources[0].listingCounts?.[0].checkedAt,'2026-12-19T13:00:00.000Z');
+ assert.equal(data.sources[0].listingCounts?.[0].total,null);
+ assert.equal(data.sources[1].reason,undefined);
+});

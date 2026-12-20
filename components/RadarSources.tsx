@@ -99,8 +99,8 @@ function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;trac
   const {checked,scheduled,monitored}=data.totals??summarizeRadarSources(data.sources);
   const visible=data.sources.filter(x=>track==='all'||x.track===track);
   return <>
-    <h3>{kind==='neuorientierung'?'Quellen und letzter Prüfstatus':kind==='housing'&&data.run&&!data.run.coverageMatchesRun?'Quellen des letzten Laufs mit Quellenprotokoll':'Quellen im letzten Suchlauf'}</h3>
-    {data.startedAt?<p>
+    <h3>{kind==='neuorientierung'?'Quellen und letzter Prüfstatus':kind==='housing'&&data.mixedSourceRuns?'Quellen und ihr jeweils letzter Prüfstand':kind==='housing'&&data.run&&!data.run.coverageMatchesRun?'Quellen des letzten Laufs mit Quellenprotokoll':'Quellen im letzten Suchlauf'}</h3>
+    {data.mixedSourceRuns?<p>Die Quellen können zuletzt in unterschiedlichen Suchläufen geprüft worden sein. Das jeweilige Prüfdatum steht bei der Quelle.</p>:data.startedAt?<p>
       {data.finishedAt?'Stand: ':'Protokolliert seit '}
       <RunTime value={data.finishedAt??data.startedAt}/>
       {' · '}{checked} von {scheduled} eingeplanten Quellen vollständig geprüft.
@@ -115,12 +115,13 @@ function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;trac
       if(!sources.length)return null;
       return <div key={status} className={styles.group}>
         <h4>{coverageLabels[status]} ({sources.length})</h4>
-        <ul className={styles.list}>{sources.map(({name,checkedAt,key,href,track:sourceTrack,evidence,listingCounts},i)=><li key={key??name+':'+i}>
+        <ul className={styles.list}>{sources.map(({name,checkedAt,key,href,track:sourceTrack,evidence,listingCounts,reason},i)=><li key={key??name+':'+i}>
           {href?<a className={styles.sourceLink} href={href} target="_blank" rel="noopener noreferrer">{name} <ExternalLink size={12} aria-hidden="true"/></a>:name}
-          {(sourceTrack||checkedAt)&&<small className={styles.checkedAt}>{sourceTrack&&reorientationTracks[sourceTrack]}{sourceTrack&&checkedAt&&' · '}{checkedAt&&<RunTime value={checkedAt}/>}</small>}
+          {(sourceTrack||checkedAt||kind==='housing'&&status!=='not_scheduled')&&<small className={styles.checkedAt}>{sourceTrack&&reorientationTracks[sourceTrack]}{sourceTrack&&checkedAt&&' · '}{kind==='housing'?'Zuletzt geprüft: ':''}{checkedAt?<RunTime value={checkedAt}/>:kind==='housing'?'Zeitpunkt unbekannt':null}</small>}
           {kind!=='neuorientierung'&&status!=='not_scheduled'&&<small className={styles.listingCounts}>
-            {listingCounts?.length?listingCounts.map(count=><span key={count.scope}>{count.scope==='all'?'':({house:'Häuser',apartment:'Wohnungen',land:'Grundstücke'} as const)[count.scope]+': '}{listingCountLabel(count)}</span>):listingCountLabel()}
+            {listingCounts?.length?listingCounts.map(count=><span key={count.scope}>{count.scope==='all'?'':({house:'Häuser',apartment:'Wohnungen',land:'Grundstücke'} as const)[count.scope]+': '}{listingCountLabel(count)}{kind==='housing'&&count.scope!=='all'&&<> · {count.status?coverageLabels[count.status]:'Prüfstatus unbekannt'} · {count.checkedAt?<>zuletzt geprüft: <RunTime value={count.checkedAt}/></>:'Prüfzeitpunkt unbekannt'}</>}{kind==='housing'&&count.reason&&<> · Grund: {count.reason}</>}</span>):listingCountLabel()}
           </small>}
+          {kind==='housing'&&(reason||['partial','blocked','failed'].includes(status))&&<small className={styles.evidence}>Grund: {reason??'Nicht öffentlich protokolliert.'}</small>}
           {evidence&&<small className={styles.evidence}>{evidence}</small>}
         </li>)}</ul>
       </div>;

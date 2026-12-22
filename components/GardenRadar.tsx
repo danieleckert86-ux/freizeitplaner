@@ -3,10 +3,11 @@ import {useEffect,useState} from 'react';
 import {gardenKinds,type GardenListing} from '../lib/garden-feed';
 import styles from './GardenRadar.module.css';
 
-export default function GardenRadar({refreshVersion}:{refreshVersion:number}){
+export default function GardenRadar({refreshVersion,onCountChange}:{refreshVersion:number;onCountChange?:(count:number|null)=>void}){
   const [results,setResults]=useState<GardenListing[]|null>(null);
   const [error,setError]=useState(false);
   const [retry,setRetry]=useState(0);
+  useEffect(()=>{onCountChange?.(error||results===null?null:results.length);},[error,results,onCountChange]);
   useEffect(()=>{
     const request=new AbortController();
     fetch('/api/gartenradar',{cache:'no-store',signal:request.signal})

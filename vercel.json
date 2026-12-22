@@ -38,5 +38,13 @@
     "app/api/events/categories/route.ts": {
       "maxDuration": 120
     }
+  },
+  "schedules": {
+    "wohnradar-mail": {
+      "path": "/api/wohnradar-mail",
+      "schedule": "0,30 8-20 * * *",
+      "timezone": "Europe/Berlin",
+      "requestMethod": "GET"
+    }
   }
 }

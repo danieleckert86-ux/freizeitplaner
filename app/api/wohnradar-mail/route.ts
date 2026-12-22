@@ -95,22 +95,24 @@ export async function GET(request: Request) {
   if (!process.env.WOHNRADAR_RESEND_API_KEY || !process.env.WOHNRADAR_ALERT_RECIPIENT)
     return out({error:'Mail configuration missing'},503);
   try {
-    if (new URL(request.url).searchParams.get('test') === '1') {
-      const row = (await candidates(true))[0];
-      if (!row) return out({error:'Test property unavailable'},404);
-      // Static payload keeps Resend idempotency exact on a repeated test.
-      const result = await send('[TEST] Wohnradar: Gartenwohnung Pfersee (Objekt 60)',
-        'Test des unabhängigen Wohnradar-Versands. Flandernstraße 7, Augsburg-Pfersee-Nord. 115 m², 5 Zimmer. 460.000 € + 15.000 € Tiefgarage. Eigener Gartenanteil und Terrasse laut Exposé.\n\nhttps://www.immobilienscout24.de/expose/400357840\nhttps://augsburg-freizeitblick.vercel.app/?bereich=immobilien',
-        'wohnradar-freizeitblick-test-60-20261222');
-      return result.ok ? out({ok:true,id:result.id}) : out({error:result.code},502);
-    }
     await db(`UPDATE ${delivery} SET state='uncertain',last_error='Idempotency window expired'
       WHERE state IN ('sending','retry') AND first_attempt_at < clock_timestamp()-interval '20 hours'
       AND (lease_until IS NULL OR lease_until < clock_timestamp()) RETURNING property_id::text`);
     let sent = 0, failures = 0;
-    for (const row of await candidates()) {
+    const queue = await candidates();
+    // One explicitly requested, one-time end-to-end test via the same automatic schedule.
+    // Property 60 was already notified by Gmail; the separate Resend test is persisted here.
+    const testState = await db(`SELECT state FROM ${delivery} WHERE property_id=60`);
+    if (!testState.length || ['retry','sending'].includes(val(testState[0].state))) {
+      const row = (await candidates(true))[0];
+      if (row) queue.unshift(row);
+    }
+    for (const row of queue) {
       if (sent+failures >= 4) break; // bounded per invocation
-      const id = val(row.id), formatted = format(row);
+      const id = val(row.id), formatted = id==='60' ? {
+        subject:'[TEST] Wohnradar: Gartenwohnung Pfersee (Objekt 60)',
+        message:'Test des unabhängigen Wohnradar-Versands. Flandernstraße 7, Augsburg-Pfersee-Nord. 115 m², 5 Zimmer. 460.000 € + 15.000 € Tiefgarage. Eigener Gartenanteil und Terrasse laut Exposé.\n\nhttps://www.immobilienscout24.de/expose/400357840\nhttps://augsburg-freizeitblick.vercel.app/?bereich=immobilien'
+      } : format(row);
       // A claim is atomic and never replaces an existing notification payload.
       const claim = await db(`INSERT INTO ${delivery}
         (property_id,subject,message_text,state,first_attempt_at,lease_until,attempts)
@@ -124,7 +126,7 @@ export async function GET(request: Request) {
       if (!claim.length) continue;
       const attempt=val(claim[0].attempts);
       try {
-        const result = await send(val(claim[0].subject),val(claim[0].message_text),'wohnradar-new-property-'+id);
+        const result = await send(val(claim[0].subject),val(claim[0].message_text),id==='60' ? 'wohnradar-freizeitblick-test-60-20261222' : 'wohnradar-new-property-'+id);
         if (result.ok) {
           await db(`UPDATE ${delivery} SET state='sent',sent_at=clock_timestamp(),provider_id=$2,lease_until=NULL,last_error=NULL
             WHERE property_id=$1::bigint AND attempts=$3::integer RETURNING property_id::text`,[id,result.id,attempt]); sent++;
@@ -139,6 +141,7 @@ export async function GET(request: Request) {
         failures++;
       }
     }
+    console.info('wohnradar-mail scheduled check', JSON.stringify({sent,failures,eligible:queue.length}));
     return out({sent,failures},failures ? 502 : 200);
-  } catch { return out({error:'Wohnradar notification service unavailable'},503); }
+  } catch { console.warn('wohnradar-mail scheduled check unavailable'); return out({error:'Wohnradar notification service unavailable'},503); }
 }

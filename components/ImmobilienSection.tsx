@@ -16,8 +16,10 @@ type View='visible'|'hidden';
 type Result={id:string;title:string};
 type Undo=Result & {error?:string};
 
-export default function ImmobilienSection({refreshVersion}:{refreshVersion:number}){
+export default function ImmobilienSection({refreshVersion,onCountChange}:{refreshVersion:number;onCountChange?:(count:number|null)=>void}){
  const [items,setItems]=useState<Item[]>([]);
+ const [countKnown,setCountKnown]=useState(false);
+ useEffect(()=>{onCountChange?.(countKnown?items.length:null);},[countKnown,items,onCountChange]);
  const [hidden,setHidden]=useState<HiddenHousing[]>([]);
  const [view,setView]=useState<View>('visible');
  const [loading,setLoading]=useState(true);
@@ -41,10 +43,15 @@ export default function ImmobilienSection({refreshVersion}:{refreshVersion:numbe
    .then(async r=>{if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();
     if(isCurrent()){
      if(view==='hidden')setHidden(data.items);
-     else setItems(data.items);
+     else {setItems(data.items);setCountKnown(true);}
     }
-   }).catch(()=>{if(isCurrent())setError(view==='hidden'?'Ausgeblendete Immobilien konnten nicht geladen werden.':'Wohnradar ist gerade nicht erreichbar. Bitte erneut aktualisieren.');})
+   }).catch(()=>{if(isCurrent()&&view==='visible')setCountKnown(false);if(isCurrent())setError(view==='hidden'?'Ausgeblendete Immobilien konnten nicht geladen werden.':'Wohnradar ist gerade nicht erreichbar. Bitte erneut aktualisieren.');})
    .finally(()=>{if(isCurrent())setLoading(false);});
+  // The main counter always reflects eligible, non-hidden properties, even in the hidden view.
+  if(view==='hidden')fetch('/api/immobilien',{cache:'no-store',signal:controller.signal})
+   .then(async r=>{if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.items))throw Error();
+    if(isCurrent()){setItems(data.items);setCountKnown(true);}
+   }).catch(()=>{if(isCurrent())setCountKnown(false);});
   return()=>controller.abort();
  },[view,refreshVersion,revision]);
 

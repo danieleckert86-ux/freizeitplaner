@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { housingLocation } from '../../../lib/housing-location';
 import { housingBudgetMatches, housingCurrentListing, housingDisplayPrice } from '../../../lib/housing-visibility';
 
 export const runtime = 'nodejs';
@@ -47,11 +48,15 @@ function format(row: Row, test = false) {
   const date = new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
   const garden = row.garden_private === true || row.garden_private === 't' || row.garden_private === 'true'
     ? 'Privater Garten laut Wohnradar' + (row.garden_m2 ? ': ' + val(row.garden_m2) + ' m²' : '; Größe noch offen') : '';
+  const outdoorNote = row.category === 'apartment'
+    ? 'Außenbereich: ' + (garden || 'Garten/Dachterrasse und Nutzungsrecht gemäß Prüfhinweisen in Freizeitblick')
+    : garden;
   const message = [
-    date + ' Uhr · ' + (test ? 'Test des automatischen Wohnradar-Versands' : 'Neuer bestätigter Wohnradar-Treffer'),
+    date + ' Uhr · ' + (test ? 'Test des automatischen Wohnradar-Versands' : 'Neues geprüftes Wohnradar-Angebot'),
     val(row.title), [val(row.address), val(row.district)].filter(Boolean).join(' · '),
     [row.living_m2 && val(row.living_m2) + ' m² Wohnfläche', row.rooms && val(row.rooms) + ' Zimmer', row.plot_m2 && val(row.plot_m2) + ' m² Grundstück'].filter(Boolean).join(' · '),
-    money(row.price_eur) + ' (Inseratspreis, Nebenkosten/Zuschläge prüfen)', garden,
+    money(row.price_eur) + ' (Inseratspreis, Nebenkosten/Zuschläge prüfen)', outdoorNote,
+    row.notes ? 'Prüfhinweise: ' + val(row.notes).slice(0,1000) : '',
     'Inserat: ' + url(row.url),
     'Freizeitblick: https://augsburg-freizeitblick.vercel.app/?bereich=immobilien',
     'Viele Grüße\nJuno',
@@ -60,7 +65,7 @@ function format(row: Row, test = false) {
 }
 async function candidates(test = false) {
   const query = `SELECT p.id::text, p.title,p.category,p.address,p.district,p.rooms,p.living_m2,
-    p.plot_m2,p.garden_m2,p.garden_private,(${housingDisplayPrice}) AS price_eur,l.url
+    p.plot_m2,p.garden_m2,p.garden_private,p.notes,(${housingDisplayPrice}) AS price_eur,l.url
     FROM properties p JOIN LATERAL ${housingCurrentListing}
     LEFT JOIN public.freizeitblick_housing_rule_revision rules ON true
     WHERE p.status='active' AND l.status='active' AND p.user_decision IS DISTINCT FROM 'excluded'
@@ -68,8 +73,13 @@ async function candidates(test = false) {
     AND (${housingBudgetMatches})
     AND ${test ? "p.id=60" : "p.first_seen > $1::timestamptz"}
     ${test ? "" : "AND NOT EXISTS (SELECT 1 FROM " + delivery + " d WHERE d.property_id=p.id AND d.state IN ('sent','failed','uncertain'))"}
-    ORDER BY p.first_seen,p.id LIMIT 15`;
-  return (await db(query, test ? [] : [cutoff])).filter(row => url(row.url));
+    ORDER BY p.first_seen,p.id`;
+  // Match the dashboard's A/B/C visibility; apply the batch cap after filtering.
+  // The upstream playbook admits plausible outdoor-space candidates even if rights/area are open.
+  return (await db(query, test ? [] : [cutoff])).filter(row => {
+    const location = housingLocation(row.district);
+    return (location === 'A' || location === 'B' || location === 'C') && !!url(row.url);
+  }).slice(0,15);
 }
 
 async function send(subject: string, message: string, key: string) {

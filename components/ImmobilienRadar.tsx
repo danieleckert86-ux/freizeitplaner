@@ -5,10 +5,10 @@ import GardenRadar from './GardenRadar';
 
 export default function ImmobilienRadar({refreshVersion}:{refreshVersion:number}){
   const [garden,setGarden]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(location.search).get('radar')==='garten');
-  const [housingVisited,setHousingVisited]=useState(!garden);
+  const [housingCount,setHousingCount]=useState<number|null>(null);
+  const [gardenCount,setGardenCount]=useState<number|null>(null);
   function open(nextGarden:boolean){
     setGarden(nextGarden);
-    if(!nextGarden)setHousingVisited(true);
     const url=new URL(location.href);
     if(nextGarden)url.searchParams.set('radar','garten');
     else url.searchParams.delete('radar');
@@ -17,10 +17,10 @@ export default function ImmobilienRadar({refreshVersion}:{refreshVersion:number}
   return <section aria-labelledby="immobilien-heading">
     <h2 id="immobilien-heading">Immobilien</h2>
     <nav className="area-subtabs" aria-label="Immobilienradar">
-      <button type="button" aria-pressed={!garden} onClick={()=>open(false)}>Wohnradar</button>
-      <button type="button" aria-pressed={garden} onClick={()=>open(true)}>Gartenradar</button>
+      <button type="button" aria-pressed={!garden} onClick={()=>open(false)}>Wohnradar ({housingCount??'…'})</button>
+      <button type="button" aria-pressed={garden} onClick={()=>open(true)}>Gartenradar ({gardenCount??'…'})</button>
     </nav>
-    {housingVisited&&<div hidden={garden}><ImmobilienSection refreshVersion={refreshVersion}/></div>}
-    {garden&&<GardenRadar refreshVersion={refreshVersion}/>}
+    <div hidden={garden}><ImmobilienSection refreshVersion={refreshVersion} onCountChange={setHousingCount}/></div>
+    <div hidden={!garden}><GardenRadar refreshVersion={refreshVersion} onCountChange={setGardenCount}/></div>
   </section>;
 }

@@ -85,7 +85,7 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
   <div className="section-top"><div><span className="eyebrow">Augsburg &amp; Umgebung</span><h2 id="event-browser-title">Freizeit &amp; Events</h2></div></div>
   <div className="event-view-switch" role="group" aria-label="Freizeitansicht">
    <button type="button" aria-pressed={view==='ideas'} aria-controls="event-ideas-panel" onClick={()=>chooseView('ideas')}><Sun size={20} aria-hidden="true"/><span>Heute &amp; Wochenende<small>Persönliche Ideen</small></span></button>
-   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Veranstaltungskalender<small>{!loading&&!error?upcoming.length+' '+(upcoming.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
+   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" aria-label="Veranstaltungskalender" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Kalender<small>{!loading&&!error?upcoming.length+' '+(upcoming.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
   </div>
   <div id="event-ideas-panel" hidden={view!=='ideas'}>{view==='ideas'&&<LeisureIdeas refreshVersion={refreshVersion}/>}</div>
   <div id="event-calendar-panel" hidden={view!=='calendar'}>{view==='calendar'&&<section className="event-highlights" aria-labelledby="events-title">

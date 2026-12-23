@@ -496,3 +496,107 @@ main{padding-top:20px}main>nav{margin-bottom:24px}
  .alltags-nav .nav-group-items{gap:3px}
  .alltags-nav .nav-group-label{padding:0 4px 3px}
 }
+
+/* Common controls across sections: identical touch targets, colours and states.
+   Long categories use a select; short choices remain directly tappable. */
+:root{
+ --control-bg:#fffefa;
+ --control-text:#304c3e;
+ --control-border:#d5ded1;
+ --control-selected:#304c3e;
+ --control-selected-text:#fff;
+ --control-hover:#eaf0e5;
+ --control-radius:9px;
+ --control-gap:7px;
+ --control-height:44px;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options){
+ gap:var(--control-gap);
+ flex-wrap:wrap;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.kayak-range){
+ background:transparent;border:0;border-radius:0;padding:0;
+ margin:14px 0;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options,.radar-controls,.event-view-switch)>button,
+.kayak-chart .kayak-range>button{
+ font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;
+ min-height:var(--control-height);min-width:0;max-width:100%;
+ padding:9px 12px;
+ border:1px solid var(--control-border);border-radius:var(--control-radius);
+ color:var(--control-text);background:var(--control-bg);box-shadow:none;
+ white-space:normal;overflow-wrap:anywhere;opacity:1;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options,.event-view-switch)>button[aria-pressed="true"],
+.kayak-chart .kayak-range>button[aria-pressed="true"]{
+ background:var(--control-selected);color:var(--control-selected-text);border-color:var(--control-selected);box-shadow:none;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options,.radar-controls,.event-view-switch)>button:not([aria-pressed="true"]):hover:enabled{
+ background:var(--control-hover);color:var(--control-text);
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options,.radar-controls,.event-view-switch)>button:disabled{
+ opacity:.55;cursor:not-allowed;
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-view-switch)>button{flex:1}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch){width:fit-content;max-width:100%}
+.media-view-switch{width:100%;max-width:420px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.weather-area-switch>button{flex:1 1 auto}
+.event-view-switch>button{min-height:54px}
+.event-view-switch button small{color:#60745e}
+.event-view-switch button[aria-pressed="true"] small{color:#e1ebdf}
+.event-source-filter:not(.weather-view-switch){gap:var(--control-gap)}
+.bees-legend button[aria-pressed=false]{opacity:1;color:#60745e}
+.bees-legend button[aria-pressed=false] i{opacity:.45}
+.bees-legend button[aria-pressed=true] i{outline:1px solid #fff}
+.kayak-chart .kayak-range{background:transparent;border:0;padding:0;max-width:100%;margin:0}
+.kayak-chart .kayak-range button{min-height:var(--control-height)}
+.kayak-hub>.kayak-area-switch{flex-wrap:wrap}
+.standard-field{display:flex;align-items:center;gap:12px;width:min(100%,440px);padding:0;margin:12px 0;color:#526c56;font-size:13px;font-weight:600}
+.standard-field .mobile-section-control{flex:1;min-width:0}
+.section-picker-select,.section-picker-buttons{min-width:0}
+.section-picker-buttons .event-source-filter{margin:14px 0}
+:is(.cinema-filters,.learn-level-filter,.tour-options,.standard-field) select,
+:is(.film-search,.learn-search){
+ min-height:var(--control-height);border:1px solid var(--control-border);
+ border-radius:var(--control-radius);background:var(--control-bg);
+ color:var(--control-text);font-family:inherit;font-size:14px;
+}
+:is(.cinema-filters,.learn-level-filter,.tour-options,.standard-field) select{padding:9px 12px;max-width:100%}
+.standard-field select{padding-right:36px;width:100%}
+:is(.film-search,.learn-search){padding:0 12px;gap:8px;min-width:0}
+:is(.film-search,.learn-search) input{min-height:42px;width:100%;min-width:0;padding:9px 0;font:inherit;color:var(--control-text)}
+:is(.film-search,.learn-search):focus-within{outline:3px solid #ca7947;outline-offset:2px}
+main :is(input[type="checkbox"],input[type="range"]){accent-color:var(--control-selected)}
+@media(max-width:950px){
+ :is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch){width:100%}
+ :is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.sun-options,.personal-options,.radar-controls,.event-view-switch)>button,
+ .kayak-chart .kayak-range>button{padding:9px 10px;font-size:13px}
+ .event-view-switch>button{min-height:62px;flex-direction:row;align-items:center}
+ .event-view-switch button span{font-size:12px}
+ .event-view-switch button svg{width:18px;height:18px}
+ :is(.area-subtabs,.kayak-area-switch,.weather-area-switch)>button{flex:1 1 auto}
+ .area-subtabs[aria-label="Immobilien anzeigen"]>button{flex:1 1 40%}
+ .section-picker-buttons .event-source-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section-picker-buttons .event-source-filter>button{justify-content:center}
+ :is(.cinema-filters,.learn-level-filter,.tour-options,.standard-field) select,
+ :is(.film-search,.learn-search) input{font-size:16px}
+}
+:is(.area-subtabs,.kayak-area-switch,.weather-area-switch,.media-view-switch,.event-source-filter,.cinema-days,.kayak-range,.bees-legend,.radar-controls)>button,
+.kayak-section .advisor-inputs button{
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;
+}
+.kayak-section .advisor-inputs fieldset>div{gap:var(--control-gap)}
+.kayak-section .advisor-inputs button{
+ min-height:var(--control-height);border:1px solid var(--control-border);border-radius:var(--control-radius);
+ background:var(--control-bg);color:var(--control-text);padding:9px 10px;font-size:13px;font-weight:600;line-height:1.3;
+}
+.kayak-section .advisor-inputs button[aria-pressed=true]{background:var(--control-selected);color:var(--control-selected-text);border-color:var(--control-selected)}
+.kayak-section .advisor-inputs button:not([aria-pressed=true]):hover{background:var(--control-hover)}
+.learn-group-tabs button{border-color:var(--control-border);border-radius:var(--control-radius);background:var(--control-bg);color:var(--control-text)}
+.learn-group-tabs button[aria-pressed=true]{background:var(--control-selected);color:var(--control-selected-text);border-color:var(--control-selected)}
+:is(.anti-overview .button.secondary,.today-link){min-height:var(--control-height);border:1px solid var(--control-border);border-radius:var(--control-radius);color:var(--control-text);background:var(--control-bg)}
+@media(max-width:360px){.event-view-switch>button{flex-direction:column;align-items:flex-start}}
+@media(min-width:951px){
+ :is(.area-subtabs,.kayak-area-switch,.weather-area-switch)>button{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+ :is(.area-subtabs,.kayak-area-switch,.weather-area-switch){width:auto}
+}

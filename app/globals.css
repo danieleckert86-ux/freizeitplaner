@@ -426,3 +426,34 @@ main{padding-top:20px}main>nav{margin-bottom:24px}
  .event-view-switch button small{font-size:10px}
  .event-browser .event-highlights,.event-browser .leisure-ideas{margin-top:15px}
 }
+
+/* Personally curated cinema/streaming picks; independent of the usual lists. */
+.media-picks{margin:18px 0 24px;padding:17px;border-radius:var(--alltags-card-radius,14px);background:#edf2e8;border:1px solid #d5e0d1;min-width:0}
+.media-picks-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;color:#395b43;margin-bottom:12px}
+.media-picks-heading h3{font:650 23px/1.3 'Manrope',sans-serif;color:#263c32;letter-spacing:-.4px;margin:4px 0}
+.media-picks-heading p{font-size:12px;color:#59715c;line-height:1.55;margin:5px 0 0}
+.media-picks-heading>svg{flex-shrink:0;margin-top:8px;color:#a86f38}
+.media-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--alltags-card-gap,14px)}
+.media-pick-card{display:flex;flex-direction:column;min-width:0;background:#fffefa;border:1px solid #dce5d8;border-radius:12px;padding:14px;gap:11px;overflow-wrap:anywhere}
+.media-pick-head{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.media-pick-poster{width:53px;height:80px;flex-shrink:0;border-radius:7px;overflow:hidden;background:#e6ebe2;color:#638067;display:grid;place-items:center}
+.media-pick-poster img{width:100%;height:100%;object-fit:cover}
+.media-pick-title{min-width:0;flex:1}
+.media-pick-kicker{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10px;font-weight:650;color:#5a705e}
+.media-pick-rank{display:inline-grid;place-items:center;background:#304c3e;color:white;border-radius:50%;height:20px;width:20px;font-size:11px;flex-shrink:0;margin-right:2px}
+.media-pick-title h4{font:650 16px/1.35 'Manrope',sans-serif;margin:6px 0;color:#263c32}
+.media-pick-rating{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.media-pick-rating a,.media-pick-rating span{display:inline-flex;gap:4px;align-items:center;font-size:11px;color:#42634a;font-weight:650}
+.media-pick-rating a svg:first-child{color:#ae7935;fill:#d7ac6e}
+.media-pick-rating span{font-size:10px;font-weight:500;color:#657c65}
+.media-pick-copy p{font-size:13px;line-height:1.55;margin:0;color:#415845}
+.media-pick-copy .media-pick-caveat{font-size:12px;color:#866440;margin-top:7px}
+.media-pick-shows{display:grid;gap:3px;border-radius:7px;background:#edf2e8;padding:8px;font-size:11px;color:#42634a;line-height:1.45}
+.media-pick-actions{display:grid;gap:8px;margin-top:auto}
+.media-pick-primary{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 10px;background:#304c3e;color:white;border-radius:8px;font-weight:650;font-size:12px;min-height:44px}
+.media-pick-sources{display:flex;gap:8px;flex-wrap:wrap}
+.media-pick-sources a{font-size:11px;color:#526c56;text-decoration:underline;text-underline-offset:2px;min-height:34px;display:inline-flex;align-items:center}
+.media-picks-status{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.55;color:#5a705e;margin:12px 0 0}
+.media-picks-status svg{flex-shrink:0}
+@media(max-width:950px){.media-picks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.media-picks{padding:12px;margin:14px 0 20px}.media-picks-heading h3{font-size:21px}.media-picks-grid{grid-template-columns:1fr;gap:10px}.media-pick-card{padding:12px}.media-pick-poster{width:51px;height:76px}}

@@ -53,3 +53,23 @@ test('Today is default without replacing existing deep links, mobile navigation 
  assert.match(layout,/Alltagsblick · Augsburg/);
  assert.match(layout,/apple-touch-icon-v4\.png/);
 });
+
+test('Event new count uses actual first publication in Alltagsblick, not last verification or the event date',async()=>{
+ const {todayEventCount}=await import('../lib/today-summary.ts');
+ const event=(id:string,first:string)=>({id,title:'Konzert',category:'concerts',event_date:'2027-01-02',end_date:null,start_time:null,location:'Augsburg',description:'Veranstaltung',price:null,url:'https://example.com/'+id,availability:'announced',last_verified_at:'2026-12-24T07:00:00Z',first_published_at:first});
+ assert.equal(todayEventCount([event('1','2026-12-23T23:30:00Z'),event('2','2026-12-23T12:00:00Z')],now),1);
+ assert.equal(todayEventCount([{...event('1','2026-12-24T07:00:00Z'),event_date:'2026-12-23'}],now),0);
+ assert.equal(todayEventCount([{...event('1',''),first_published_at:undefined}],now),null);
+ assert.equal(todayEventCount([],now),0);
+});
+test('Calendar alert opens the calendar; category parameters and filters are retained',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const [page,events,today]=await Promise.all(['../app/page.tsx','../components/EventsSection.tsx','../components/TodaySection.tsx'].map(p=>readFile(new URL(p,import.meta.url),'utf8')));
+ assert.match(today,/selectArea\('city-events','calendar'\)/);
+ assert.match(page,/url.searchParams.set\('eventview','calendar'\)/);
+ assert.match(events,/setView\(selected==='ideas'\?'ideas':selected==='calendar'\|\|current\?'calendar':'ideas'\)/);
+ assert.match(events,/Heute &amp; Wochenende/);
+ assert.match(events,/Veranstaltungskalender/);
+ assert.match(events,/<EventDateFilter /);
+ assert.match(events,/filterPersonalEvents\(/);
+});

@@ -402,3 +402,27 @@ main{padding-top:20px}main>nav{margin-bottom:24px}
 .event-highlights .event-copy,.top-news-section .top-news-card,.swimming-section .swim-copy{padding:16px}
 .event-highlights .event-copy h3,.top-news-section .top-news-card h3,.swimming-section .swim-copy h3,.leisure-ideas .leisure-idea h4{font-family:'Manrope',sans-serif;font-size:18px;font-weight:600;line-height:1.35}
 @media(max-width:700px){.event-highlights .event-copy,.top-news-section .top-news-card,.swimming-section .swim-copy{padding:14px}}
+
+/* A compact two-choice leisure hub, independent of global navigation. */
+.event-browser{margin:28px 0 42px;min-width:0}
+.event-view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0 22px}
+.event-view-switch button{display:flex;align-items:center;gap:11px;text-align:left;background:#fffefa;color:#304c3e;border:1px solid #dfe3d9;border-radius:12px;padding:13px 15px;min-height:64px;min-width:0}
+.event-view-switch button svg{flex-shrink:0}
+.event-view-switch button span{font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;min-width:0}
+.event-view-switch button small{display:block;color:#697b68;font-size:11px;font-weight:400;margin-top:3px}
+.event-view-switch button[aria-pressed=true]{background:#304c3e;border-color:#304c3e;color:white}
+.event-view-switch button[aria-pressed=true] small{color:#dce8db}
+.event-browser .event-highlights,.event-browser .leisure-ideas{margin:20px 0 26px}
+.event-card-kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.event-new-badge{font-size:10px;font-weight:650;border-radius:20px;padding:4px 7px;background:#e6efe2;color:#385b3d;line-height:1.35}
+.today-alerts{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.today-footnote{align-items:flex-start}.today-footnote svg{flex-shrink:0;margin-top:2px}
+@media(max-width:950px){.today-alerts{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .event-browser{margin:22px 0 32px}
+ .event-view-switch{gap:7px;margin:13px 0 18px}
+ .event-view-switch button{flex-direction:column;align-items:flex-start;gap:5px;padding:10px 11px;min-height:83px}
+ .event-view-switch button span{font-size:12px}
+ .event-view-switch button small{font-size:10px}
+ .event-browser .event-highlights,.event-browser .leisure-ideas{margin-top:15px}
+}

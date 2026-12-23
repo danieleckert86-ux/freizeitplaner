@@ -1,7 +1,8 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {ArrowUpRight,Store,MapPin,RefreshCw,AlertCircle} from 'lucide-react';
 import {newestOpeningsFirst} from '../lib/city-openings';
+import {openingChange} from '../lib/openings-change';
 import type {Overview,Item} from '../lib/sources';
 const sourceUrl='https://www.augsburg-city.de/shoppen-geniessen/neu-in-der-city/';
 function stamp(s:string){return new Date(s).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});}
@@ -17,6 +18,7 @@ function OpeningCard({item}:{item:Item}){
  </article>;
 }
 export default function CityOpenings({source,loading}:{source?:Overview;loading:boolean}){
+ useEffect(()=>{if(source&&!loading){try{openingChange(window.localStorage,source,new Date(),true);}catch{}}},[source,loading]);
  const items=newestOpeningsFirst(source?.items??[]);
  return <section className="event-highlights city-openings" aria-labelledby="openings-title">
   <div className="section-top"><div><span className="eyebrow">Augsburg City</span><h2 id="openings-title">Neu in Augsburg.</h2></div><a className="textlink" href={sourceUrl} target="_blank" rel="noopener noreferrer">Zur Quelle <ArrowUpRight size={16}/></a></div>

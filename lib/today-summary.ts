@@ -2,6 +2,7 @@ import {localDay} from './personal-leisure.ts';
 import {publicJob,visibleJobs} from './job-feed.ts';
 import type {PersonalNewsEdition} from './personal-news.ts';
 import {displayLeisure,type LeisureEdition} from './personal-leisure.ts';
+import {publicPersonalEvent} from './personal-events.ts';
 
 function localTimestampDay(value:unknown):string|null {
  if(typeof value!=='string') return null;
@@ -58,4 +59,19 @@ export function currentWeather(value:unknown,now:Date){
  const measurementAge=typeof observation==='number'?now.getTime()-observation*1000:age;
  const fresh=r.status==='ok'&&age>=-5*60000&&age<2*3600000&&measurementAge>=-30*60000&&measurementAge<2*3600000;
  return {temp:current.temperature_2m,code:current.weather_code,isDay:current.is_day!==0,feels:typeof current.apparent_temperature==='number'&&Number.isFinite(current.apparent_temperature)?current.apparent_temperature:null,checkedAt:checked,fresh};
+}
+
+// Count only public feed entries newly added to Alltagsblick, not refreshed.
+export function todayEventCount(value:unknown,now:Date):number|null{
+ if(!Array.isArray(value))return null;
+ const day=localDay(now),ids=new Set<string>();
+ for(const row of value){
+  const event=publicPersonalEvent(row);
+  if(!event)return null;
+  if((event.end_date||event.event_date)<day)continue;
+  const first=localTimestampDay(event.first_published_at);
+  if(first===null||first>day)return null;
+  if(first===day)ids.add(event.id);
+ }
+ return ids.size;
 }

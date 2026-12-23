@@ -10,7 +10,7 @@ export async function GET(){
   const connection=process.env.WOHNRADAR_DATABASE_URL;
   if(!connection)throw Error();
   const host=new URL(connection).hostname;
-  const query='SELECT id,title,category,event_date,end_date,start_time,location,description,price,url,availability,last_verified_at FROM public.freizeitblick_events_feed ORDER BY event_date,start_time NULLS LAST,id';
+  const query='SELECT id,title,category,event_date,end_date,start_time,location,description,price,url,availability,last_verified_at,image_url,image_credit FROM public.freizeitblick_events_feed ORDER BY event_date,start_time NULLS LAST,id';
   const response=await fetch('https://'+host+'/sql',{
    method:'POST',
    headers:{'Content-Type':'application/json','Neon-Connection-String':connection,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false'},

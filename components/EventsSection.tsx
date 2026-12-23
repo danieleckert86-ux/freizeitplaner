@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import {MapPin,ArrowUpRight,CalendarDays} from 'lucide-react';
 import SectionPicker from './SectionPicker';
 import EventDateFilter from './EventDateFilter';
+import EventCover from './EventCover';
 import {eventDateLabel} from '../lib/event-date-label';
 import {eventPreviewWindow} from '../lib/event-date-filter';
 import {personalEventCategories,filterPersonalEvents,publicPersonalEvent,type PersonalCategory,type PersonalEvent} from '../lib/personal-events';
@@ -15,6 +16,7 @@ const checkedDate=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'
 
 function EventCard({item}:{item:PersonalEvent}){
  return <article className="event-card personal-event-card">
+  {item.image_url&&<><EventCover key={item.image_url} src={item.image_url}/>{item.image_credit&&<small className="event-image-note" style={{padding:'4px 12px 0'}}>{item.image_credit}</small>}</>}
   <div className="event-copy">
    <span className="eyebrow">{personalEventCategories.find(c=>c.id===item.category)?.label}</span>
    <h3>{item.title}</h3>

@@ -18,3 +18,9 @@ test('filters by category, active range and day; keeps future events in all view
  assert.deepEqual(filterPersonalEvents([a,b],'all','2027-01-04','2027-01-10','2027-01-04').map(e=>e.id),['2']);
  assert.deepEqual(filterPersonalEvents([a,b],'all','2027-06-27'),[]);
 });
+
+test('adds a verified HTTPS image and credit, omits unsafe or missing images',()=>{
+ assert.equal(publicPersonalEvent({...row,image_url:'https://example.org/cover.jpg',image_credit:'Foto: Veranstalter'})?.image_url,'https://example.org/cover.jpg');
+ assert.equal(publicPersonalEvent({...row,image_url:'https://example.org/cover.jpg',image_credit:'Foto: Veranstalter'})?.image_credit,'Foto: Veranstalter');
+ assert.deepEqual(publicPersonalEvent({...row,image_url:'javascript:alert(1)',image_credit:'X'}),row);
+});

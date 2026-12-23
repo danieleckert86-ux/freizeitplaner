@@ -15,7 +15,7 @@ export type PersonalCategory=typeof personalEventCategories[number]['id'];
 export type PersonalEvent={
  id:string; title:string; category:PersonalCategory; event_date:string; end_date:string|null;
  start_time:string|null;location:string;description:string;price:string|null;url:string;
- availability:'announced'|'available'|'free';last_verified_at:string;
+ availability:'announced'|'available'|'free';last_verified_at:string;image_url?:string;image_credit?:string;
 };
 function validDate(value:unknown):value is string {
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -27,7 +27,7 @@ function boundedString(value:unknown,max:number):value is string{
 }
 export function publicPersonalEvent(row:unknown):PersonalEvent|null{
  if(!row||typeof row!=='object')return null;
- const {id,title,category,event_date,end_date,start_time,location,description,price,url,availability,last_verified_at}=row as Record<string,unknown>;
+ const {id,title,category,event_date,end_date,start_time,location,description,price,url,availability,last_verified_at,image_url,image_credit}=row as Record<string,unknown>;
  if(typeof id!=='string'||!/^\d{1,19}$/.test(id)||!boundedString(title,240)||
     !personalEventCategories.some(c=>c.id===category)||!validDate(event_date)||
     (end_date!==null&&(!validDate(end_date)||end_date<event_date))||
@@ -39,7 +39,13 @@ export function publicPersonalEvent(row:unknown):PersonalEvent|null{
  try{
   const link=new URL(url);
   if(link.protocol!=='https:'||link.username||link.password)return null;
-  return {id,title,category:category as PersonalCategory,event_date,end_date,start_time,location,description,price,url:link.href,availability,last_verified_at};
+  let cover:string|undefined;
+  if(typeof image_url==='string'&&image_url.length<=2048){try{
+    const img=new URL(image_url);
+    if(img.protocol==='https:'&&!img.username&&!img.password)cover=img.href;
+  }catch{}}
+  const credit=cover&&boundedString(image_credit,180)?image_credit:undefined;
+  return {id,title,category:category as PersonalCategory,event_date,end_date,start_time,location,description,price,url:link.href,availability,last_verified_at,...(cover?{image_url:cover}:{}),...(credit?{image_credit:credit}:{})};
  }catch{return null;}
 }
 export function filterPersonalEvents(events:PersonalEvent[],category:PersonalCategory|'all',start:string,end?:string,day='all'){

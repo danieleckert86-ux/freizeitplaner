@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {RefreshCw,MapPin,ArrowUpRight} from 'lucide-react';
-import EventDateFilter from './EventDateFilter';
+import {LegacyEventDateFilter as EventDateFilter} from './EventDateFilter';
 import EventCover from './EventCover';
 import {eventDateLabel as date} from '../lib/event-date-label';
 import {eventPreviewWindow} from '../lib/event-date-filter';

@@ -47,7 +47,9 @@ test('Today is default without replacing existing deep links, mobile navigation 
  assert.match(page,/id:'today',name:'Heute'/);
  assert.match(page,/aria-controls="main-area-navigation"/);
  assert.match(page,/id="main-area-navigation".*data-expanded=\{expanded\}/);
- assert.match(css,/\.alltags-nav \.main-tabs\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.nav-group-items\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(page,/const expanded=mobileOpen;/);
+ assert.match(page,/label:'Alltag'/);assert.match(page,/label:'Freizeit'/);assert.match(page,/label:'Meine Themen'/);
  assert.match(page,/active==='city-events'&&<EventsSection/);
  assert.match(page,/active==='aktiv'&&<AktivSection/);
  assert.match(layout,/Alltagsblick · Augsburg/);

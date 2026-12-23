@@ -4,7 +4,8 @@ import {ArrowUpRight,CalendarDays,Flame,MapPin,RefreshCw,Waves} from 'lucide-rea
 import type {PoolResult} from '../lib/swimming';
 import {poolPhotos,saunaPhoto} from '../lib/swimming-photos';
 import {displayPoolHours} from '../lib/swimming-display';
-import {eventDays,eventPreviewWindow} from '../lib/event-date-filter';
+import {eventPreviewWindow} from '../lib/event-date-filter';
+import DayPicker from './DayPicker';
 type Overview={date:string;pools:PoolResult[]};
 function dateLabel(value:string){return new Date(value+'T12:00:00Z').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});}
 function stamp(value:string){return new Date(value).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
@@ -32,9 +33,9 @@ function PoolCard({pool,date,sauna=false}:{pool:PoolResult;date:string;sauna?:bo
 export default function SwimmingSection({refreshVersion}:{refreshVersion:number}){
  const [data,setData]=useState<Overview|null>(null),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[selectedDay,setSelectedDay]=useState('');
  useEffect(()=>{let alive=true;async function refresh(){setLoading(true);setFailed(false);try{const r=await fetch('/api/swimming');if(!r.ok)throw Error();const value=await r.json() as Overview;if(alive)setData(value);}catch{if(alive)setFailed(true);}finally{if(alive)setLoading(false);}}refresh();const timer=setInterval(refresh,15*60*1000);return()=>{alive=false;clearInterval(timer);};},[refreshVersion]);
- const window=eventPreviewWindow();const days=eventDays(window.start,window.end);const date=days.some(d=>d.value===selectedDay)?selectedDay:window.start;const holiday=data?.pools.map(p=>p.data?.holidayUrl).find(Boolean);
+ const window=eventPreviewWindow();const date=selectedDay>=window.start&&selectedDay<=window.end?selectedDay:window.start;const holiday=data?.pools.map(p=>p.data?.holidayUrl).find(Boolean);
  const cards=data?.pools.flatMap(p=>p.id==='stadtbad'?[{pool:p,sauna:false},{pool:p,sauna:true}]:[{pool:p,sauna:false}])||[];
- return <section className="swimming-section"><div className="section-top"><div><span className="eyebrow">Bäder & Sauna</span><h2>Schwimmen in Augsburg</h2></div><span className="event-window">Offizielle Badseiten</span></div><div className="cinema-days event-date-filter" role="group" aria-label="Schwimmtag auswählen">{days.map(d=><button type="button" key={d.value} className={date===d.value?'active':''} aria-pressed={date===d.value} onClick={()=>setSelectedDay(d.value)}>{d.label}</button>)}</div>
+ return <section className="swimming-section"><div className="section-top"><div><span className="eyebrow">Bäder & Sauna</span><h2>Schwimmen in Augsburg</h2></div><span className="event-window">Offizielle Badseiten</span></div><DayPicker start={window.start} end={window.end} value={date} onChange={setSelectedDay} label="Schwimmtag auswählen"/>
   <p className="swim-note">Sonderöffnungen können vom Wochenplan abweichen.</p>
   {loading&&!data&&<div className="loading-panel"><RefreshCw className="spin"/> Öffnungszeiten werden geladen …</div>}
   {failed&&<p className="error" role="alert">Öffnungszeiten konnten nicht aktualisiert werden.{data?' Der bisherige Stand bleibt sichtbar.':''}</p>}

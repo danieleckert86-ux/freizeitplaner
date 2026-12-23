@@ -55,3 +55,11 @@ test('Both independent Top 3 cards integrated without changing standard lists or
  assert.match(streamingCode,/<MediaTopPicks kind="streaming"/);assert.match(streamingCode,/displayTitles\.filter/);assert.match(streamingCode,/<MediaBookmarkButton/);
  assert.match(card,/IMDb ab 7,8/);assert.match(card,/\/api\/watchlist\/details\?id=/);assert.doesNotMatch(card,/method:'POST'|watchlist\.toggle|watchlist\.complete/);
 });
+test('Personal recommendations and regular programme are mutually exclusive views; standard controls remain available',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const [cinema,streaming,controls,swimming]=await Promise.all(['../components/CinemaSection.tsx','../components/StreamingSection.tsx','../components/MediaViewSwitch.tsx','../components/SwimmingSection.tsx'].map(p=>readFile(new URL(p,import.meta.url),'utf8')));
+ assert.match(controls,/>Top 3<\/button>/);assert.match(controls,/>Alle Titel<\/button>/);
+ for(const code of [cinema,streaming]){assert.match(code,/if\(view==='top'\)return /);assert.match(code,/view!=='all'/);assert.match(code,/<MediaViewSwitch /);}
+ assert.match(cinema,/<DayPicker /);assert.match(swimming,/<DayPicker /);
+ assert.match(streaming,/<GoodbyeSection /);
+});

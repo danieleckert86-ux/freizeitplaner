@@ -10,3 +10,17 @@ export function eventPreviewWindow(now=new Date()){
  const start=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(now);
  return {start,end:new Date(Date.parse(start+'T12:00:00Z')+6*86400000).toISOString().slice(0,10)};
 }
+
+export type EventPeriod='today'|'weekend'|'week'|'all';
+export function eventPeriodRange(today:string,period:EventPeriod):{start:string;end?:string}{
+ const date=new Date(today+'T12:00:00Z');
+ const add=(days:number)=>new Date(date.getTime()+days*86400000).toISOString().slice(0,10);
+ if(period==='today')return {start:today,end:today};
+ if(period==='week')return {start:today,end:add(6)};
+ if(period==='weekend'){
+  // On Sundays use the upcoming weekend, as in the personal leisure digest.
+  const saturday=(6-date.getUTCDay()+7)%7;
+  return {start:add(saturday),end:add(saturday+1)};
+ }
+ return {start:today};
+}

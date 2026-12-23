@@ -25,7 +25,7 @@ function statusText(source:Resource,valid:string|null){
  if(source.status==='error')return 'Gerade nicht erreichbar.';
  return valid??'Aktueller Stand nicht eindeutig verfügbar.';
 }
-export default function TodaySection({refreshVersion,selectArea}:{refreshVersion:number;selectArea:(id:string,subArea?:'calendar')=>void}){
+export default function TodaySection({refreshVersion,selectArea}:{refreshVersion:number;selectArea:(id:string,subArea?:'calendar'|'ideas')=>void}){
  const [now,setNow]=useState<Date|null>(null),[sources,setSources]=useState(initial),[hidden,setHidden]=useState<Set<string>|null>(null);
  const [openingsChange,setOpeningsChange]=useState<OpeningChange|null>(null);
  useEffect(()=>{
@@ -62,7 +62,7 @@ export default function TodaySection({refreshVersion,selectArea}:{refreshVersion
    {weather?<><WeatherIcon code={weather.code} isDay={weather.isDay} size={66}/><div className="today-weather-main"><small>{weather.fresh?'Aktuelles Wetter':'Letzter Abruf · nicht aktuell bestätigt'}</small><strong>{numberLabel.format(weather.temp)} °C</strong><span>{weatherCondition(weather.code).label}{weather.feels!==null?' · gefühlt '+numberLabel.format(weather.feels)+' °C':''}</span><small>Geprüft: {dayLabel.format(weather.checkedAt)}, {timeLabel.format(weather.checkedAt)} Uhr</small></div></>:<><CloudSun size={33} aria-hidden="true"/><div><h3>Wetter in Augsburg</h3><p>{statusText(sources.weather,null)}</p></div></>}
    <button className="today-link" type="button" onClick={()=>selectArea('weather')}>Zum Wetter <ArrowRight size={16}/></button>
   </div>
-  <div className="today-subheading"><div><h3>Heute unternehmen</h3><p>Persönlich ausgewählte Ideen für den restlichen Tag.</p></div><button className="today-link" type="button" onClick={()=>selectArea('city-events')}>Alle Tipps <ArrowRight size={16}/></button></div>
+  <div className="today-subheading"><div><h3>Heute unternehmen</h3><p>Persönlich ausgewählte Ideen für den restlichen Tag.</p></div><button className="today-link" type="button" onClick={()=>selectArea('city-events','ideas')}>Alle Tipps <ArrowRight size={16}/></button></div>
   {ideas.length>0?<div className="today-ideas">{ideas.map((idea,index)=><article className="today-card today-idea" key={idea.title}>
     <small>{index===0?'★ Favorit · ':''}{idea.time_window}</small><h4>{idea.title}</h4><p>{idea.description}</p><p className="today-meta">{idea.place} · {idea.duration} · {idea.cost}</p>
    </article>)}</div>:<p className="today-card today-empty">{statusText(sources.ideas,ideasEdition?'Kein aktueller Tipp für den restlichen Tag. Weitere Ideen und das Wochenende findest du bei Freizeit & Events.':field(sources.ideas.value,'edition')===null?'Noch keine bestätigten Heute-Tipps.':null)}</p>}

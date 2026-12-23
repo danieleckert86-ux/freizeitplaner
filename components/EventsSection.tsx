@@ -7,7 +7,7 @@ import EventDateFilter from './EventDateFilter';
 import EventCover from './EventCover';
 import LeisureIdeas from './LeisureIdeas';
 import {eventDateLabel} from '../lib/event-date-label';
-import {eventPreviewWindow} from '../lib/event-date-filter';
+import {eventPreviewWindow,eventPeriodRange,type EventPeriod} from '../lib/event-date-filter';
 import {localDay} from '../lib/personal-leisure';
 import {personalEventCategories,filterPersonalEvents,publicPersonalEvent,type PersonalCategory,type PersonalEvent} from '../lib/personal-events';
 
@@ -37,7 +37,7 @@ function EventCard({item,today}:{item:PersonalEvent;today:string}){
 
 export default function EventsSection({refreshVersion=0}:{refreshVersion?:number}){
  const [view,setView]=useState<EventView>('ideas');
- const [category,setCategory]=useState<Category>('all'),[period,setPeriod]=useState<'all'|'week'>('all'),[day,setDay]=useState('all');
+ const [category,setCategory]=useState<Category>('all'),[period,setPeriod]=useState<EventPeriod>('all');
  const [windowRange,setWindowRange]=useState(()=>eventPreviewWindow());
  const [items,setItems]=useState<PersonalEvent[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
  useEffect(()=>{
@@ -78,23 +78,24 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
   url.searchParams.set('eventview','calendar');
   window.history.replaceState(null,'',url);
  }
- const selectedDay=period==='week'&&day>=windowRange.start&&day<=windowRange.end?day:'all';
- const shown=filterPersonalEvents(items,category,windowRange.start,period==='week'?windowRange.end:undefined,selectedDay);
+ const range=eventPeriodRange(windowRange.start,period);
+ const shown=filterPersonalEvents(items,category,range.start,range.end);
+ const upcoming=filterPersonalEvents(items,'all',windowRange.start);
  return <section className="event-browser" aria-labelledby="event-browser-title">
   <div className="section-top"><div><span className="eyebrow">Augsburg &amp; Umgebung</span><h2 id="event-browser-title">Freizeit &amp; Events</h2></div></div>
   <div className="event-view-switch" role="group" aria-label="Freizeitansicht">
    <button type="button" aria-pressed={view==='ideas'} aria-controls="event-ideas-panel" onClick={()=>chooseView('ideas')}><Sun size={20} aria-hidden="true"/><span>Heute &amp; Wochenende<small>Persönliche Ideen</small></span></button>
-   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Veranstaltungskalender<small>{!loading&&!error?items.length+' '+(items.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
+   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Veranstaltungskalender<small>{!loading&&!error?upcoming.length+' '+(upcoming.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
   </div>
   <div id="event-ideas-panel" hidden={view!=='ideas'}>{view==='ideas'&&<LeisureIdeas refreshVersion={refreshVersion}/>}</div>
   <div id="event-calendar-panel" hidden={view!=='calendar'}>{view==='calendar'&&<section className="event-highlights" aria-labelledby="events-title">
   <div className="section-top"><div><h2 id="events-title">Veranstaltungskalender</h2><p className="event-intro">Persönlich ausgewählte Termine. Direkt beim Veranstalter geprüft.</p></div></div>
+  <EventDateFilter today={windowRange.start} period={period} onPeriodChange={setPeriod}/>
   <SectionPicker label="Kategorie" value={category} onChange={choose} options={categories}>
    <div className="event-source-filter event-category-tabs" role="group" aria-label="Veranstaltungskategorie">
     {categories.map(({id,label})=><button type="button" key={id} aria-pressed={category===id} onClick={()=>choose(id)}>{label}</button>)}
    </div>
   </SectionPicker>
-  <EventDateFilter start={windowRange.start} end={windowRange.end} period={period} value={selectedDay} onPeriodChange={next=>{setPeriod(next);setDay('all');}} onChange={setDay}/>
   {error&&<p className="error" role="alert">{error}{items.length>0?' Der zuletzt geladene Stand bleibt sichtbar.':''}</p>}
   {loading&&items.length===0?<p className="loading-panel" role="status">Veranstaltungstipps werden geladen …</p>:<>
    {(!error||items.length>0)&&<p className="event-count" aria-live="polite">{shown.length} {shown.length===1?'Veranstaltung':'Veranstaltungen'}</p>}

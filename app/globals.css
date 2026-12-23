@@ -343,3 +343,62 @@ main{padding-top:20px}main>nav{margin-bottom:24px}
 .goodbye-card p{font-size:11px;line-height:16px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.goodbye-card .textlink{font-size:11px}
 @media(max-width:1000px){.goodbye-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.goodbye-grid{grid-template-columns:1fr}}
+
+/* Alltagsblick: unified entry-point cards and accessible mobile navigation.
+   The source-specific controls and detailed views retain their own styling. */
+:root{--alltags-card-radius:14px;--alltags-card-border:#dfe3d9;--alltags-card-bg:#fffefa;--alltags-card-gap:14px}
+.alltags-nav .mobile-nav-toggle{display:none}
+.alltags-nav .main-tabs button>span{min-width:0}
+.today-section{margin:28px 0 46px;line-height:1.55;min-width:0}
+.today-heading{margin-bottom:20px}
+.today-heading h2{font-size:clamp(28px,4.5vw,39px);line-height:1.2;margin:5px 0 0}
+.today-heading p,.today-subheading p{margin:5px 0;color:#6b7c69;font-size:13px}
+.today-card{padding:16px;border:1px solid var(--alltags-card-border);border-radius:var(--alltags-card-radius);background:var(--alltags-card-bg);min-width:0;overflow-wrap:anywhere}
+.today-weather{display:flex;align-items:center;gap:14px;background:#eef2e8}
+.today-weather-main{display:grid;gap:2px;flex:1}
+.today-weather-main strong{font:650 30px/1.3 'Manrope',sans-serif;color:#35503a}
+.today-weather-main small{font-size:11px;color:#586e58}
+.today-weather-main span{font-size:13px}.today-weather h3{margin:0}.today-weather p{margin:4px 0}
+.today-link{border:1px solid #d5ded1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 11px;background:#fffefa;color:#304c3e;font-weight:650;font-size:12px;min-height:44px;white-space:nowrap;cursor:pointer}
+.today-link:hover,.today-alert:hover{background:#e8f0e5}
+.today-subheading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 11px}
+.today-subheading h3{font:650 21px/1.3 'Manrope',sans-serif;margin:0;color:#263c32;letter-spacing:-.4px}
+.today-ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--alltags-card-gap)}
+.today-idea small{color:#456b4b;font-size:12px;font-weight:650}
+.today-idea h4{font:600 18px/1.35 'Manrope',sans-serif;margin:7px 0}
+.today-idea p{font-size:14px;margin:7px 0}.today-idea .today-meta{font-size:12px;color:#596e5c}
+.today-empty{font-size:13px;color:#5e735f;margin:0}
+.today-alerts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--alltags-card-gap)}
+.today-alert{display:flex;align-items:center;gap:10px;text-align:left;color:#304c3e;cursor:pointer;min-height:78px}
+.today-alert svg{flex-shrink:0}.today-alert>span{flex:1;min-width:0}.today-alert strong,.today-alert small{display:block}.today-alert strong{font-size:14px}.today-alert small{font-size:12px;color:#5a705e;margin:4px 0 0;line-height:1.4}
+.today-footnote{display:flex;align-items:center;gap:7px;margin:17px 0;color:#647766;font-size:11px}
+.event-highlights .event-card,.top-news-section .top-news-card,.swimming-section .swim-card,.weather-section .weather-day,.weather-section .weather-mobile-day,.leisure-ideas .leisure-idea{border-radius:var(--alltags-card-radius)}
+.event-highlights .event-copy h3,.top-news-card h3,.swim-copy h3,.leisure-idea h4{line-height:1.35}
+@media(max-width:950px){
+ .alltags-nav .mobile-nav-toggle{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0;padding:10px 13px;border:1px solid #d8e1d4;border-radius:12px;background:#fffefa;color:#304c3e;min-height:52px;text-align:left}
+ .alltags-nav .mobile-nav-toggle>span{flex:1;font-size:15px;font-weight:650;min-width:0}
+ .alltags-nav .mobile-nav-toggle small{display:block;color:#6b7c69;font-size:11px;font-weight:400;margin-top:3px}
+ .alltags-nav .mobile-nav-toggle[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+ .alltags-nav .main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0 16px}
+ .alltags-nav .main-tabs[data-expanded=false]{display:none}
+ .alltags-nav .main-tabs button{align-self:stretch;justify-content:flex-start;gap:8px;min-height:48px;white-space:normal;border:1px solid #dfe3d9;background:#fffefa;color:#304c3e;border-radius:11px;padding:9px 10px;font-size:13px;text-align:left;overflow-wrap:anywhere;line-height:1.25}
+ .alltags-nav .main-tabs button svg{flex-shrink:0}
+ .alltags-nav .main-tabs button.selected{background:#304c3e;border-color:#304c3e;color:white}
+ .today-section{margin-top:22px}
+ .today-alerts{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .today-ideas{grid-template-columns:1fr}
+ .today-weather{flex-wrap:wrap;gap:8px 12px}
+ .today-weather .today-link{width:100%}
+ .today-subheading{align-items:flex-start}
+ .today-subheading h3{font-size:19px}
+ .today-card{padding:14px}
+ .today-alerts{gap:9px}
+}
+/* Coherent card rhythm, limited to identified card grids and headings. */
+.event-highlights .event-grid,.leisure-tours .tour-grid,.top-news-section .top-news-grid,.swimming-section .swim-grid,.leisure-ideas .leisure-grid{gap:var(--alltags-card-gap)}
+.leisure-tours .event-card,.cinema-section .film-card{border-radius:var(--alltags-card-radius)}
+.event-highlights .event-copy,.top-news-section .top-news-card,.swimming-section .swim-copy{padding:16px}
+.event-highlights .event-copy h3,.top-news-section .top-news-card h3,.swimming-section .swim-copy h3,.leisure-ideas .leisure-idea h4{font-family:'Manrope',sans-serif;font-size:18px;font-weight:600;line-height:1.35}
+@media(max-width:700px){.event-highlights .event-copy,.top-news-section .top-news-card,.swimming-section .swim-copy{padding:14px}}

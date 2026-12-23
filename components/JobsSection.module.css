@@ -3,8 +3,8 @@
 .heading h2{margin:0}
 .heading p{margin:4px 0 0;color:#506657}
 .symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#dce9db;color:#2b4638}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
-.card,.empty{border:1px solid #dfe3d9;border-radius:12px;background:#fffefa;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:var(--alltags-card-gap,14px)}
+.card,.empty{border:1px solid #dfe3d9;border-radius:var(--alltags-card-radius,14px);background:#fffefa;padding:16px}
 .card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .meta,.card time{font-size:13px;color:#516456}
 .card h3{margin:2px 0;font-weight:700;font-size:17px;overflow-wrap:anywhere}

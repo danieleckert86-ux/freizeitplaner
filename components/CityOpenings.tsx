@@ -19,7 +19,7 @@ function OpeningCard({item}:{item:Item}){
 export default function CityOpenings({source,loading}:{source?:Overview;loading:boolean}){
  const items=newestOpeningsFirst(source?.items??[]);
  return <section className="event-highlights city-openings" aria-labelledby="openings-title">
-  <div className="section-top"><div><span className="eyebrow">Augsburg City</span><h2 id="openings-title">Neueröffnungen.</h2></div><a className="textlink" href={sourceUrl} target="_blank" rel="noopener noreferrer">Zur Quelle <ArrowUpRight size={16}/></a></div>
+  <div className="section-top"><div><span className="eyebrow">Augsburg City</span><h2 id="openings-title">Neu in Augsburg.</h2></div><a className="textlink" href={sourceUrl} target="_blank" rel="noopener noreferrer">Zur Quelle <ArrowUpRight size={16}/></a></div>
   {source&&<p className="event-count">{source.items.length} Orte{source.checkedAt?' · '+(source.status==='ok'?'Stand ':'Letzter erfolgreicher Abruf ')+stamp(source.checkedAt):''}</p>}
   {loading&&!source&&<div className="loading-panel" role="status"><RefreshCw className="spin" size={20}/> Neueröffnungen werden geladen …</div>}
   {source&&source.status!=='ok'&&<p className="event-warning"><AlertCircle size={15}/><span>{source.status==='stale'?'Gespeicherter Stand – die Quelle ist aktuell nicht erreichbar.':'Die Quelle ist aktuell nicht abrufbar.'}{source.error?' '+source.error:''}</span></p>}

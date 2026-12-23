@@ -15,7 +15,7 @@ export default function ImmobilienRadar({refreshVersion}:{refreshVersion:number}
     history.replaceState(null,'',url);
   }
   return <section aria-labelledby="immobilien-heading">
-    <h2 id="immobilien-heading">Immobilien</h2>
+    <h2 id="immobilien-heading">Wohn- &amp; Gartenradar</h2>
     <nav className="area-subtabs" aria-label="Immobilienradar">
       <button type="button" aria-pressed={!garden} onClick={()=>open(false)}>Wohnradar ({housingCount??'…'})</button>
       <button type="button" aria-pressed={garden} onClick={()=>open(true)}>Gartenradar ({gardenCount??'…'})</button>

@@ -21,21 +21,21 @@ const ImmobilienSection=dynamic(()=>import('../components/ImmobilienRadar'),{loa
 const JobsSection=dynamic(()=>import('../components/JobsSection'),{loading:()=> <p className="loading-panel">Jobradar wird geöffnet …</p>});
 import type {Overview} from '../lib/sources';
 const tabs = [
- {id:'aktiv',name:'Aktiv',icon:Compass},
+ {id:'aktiv',name:'Wochenziele',icon:Compass},
  {id:'weather',name:'Wetter',icon:CloudSun},
- {id:'news',name:'News',icon:Newspaper},
+ {id:'news',name:'Nachrichten',icon:Newspaper},
  {id:'kayak',name:'Sport',icon:Activity,children:[
   {id:'kayak',name:'Kajak'}, {id:'swimming',name:'Schwimmen'}, {id:'yoga',name:'Yoga'},
  ]},
- {id:'tours',name:'Touren',icon:Route},
+ {id:'tours',name:'Ausflüge & Touren',icon:Route},
  {id:'cinema',name:'Kino & Streaming',icon:Film,children:[
   {id:'cinema',name:'Kino'}, {id:'streaming',name:'Streaming'}, {id:'gemerkt',name:'Gemerkt'},
  ]},
- {id:'city-events',name:'Veranstaltungen',icon:CalendarDays},
- {id:'openings',name:'Neueröffnungen',icon:Store},
+ {id:'city-events',name:'Freizeit & Events',icon:CalendarDays},
+ {id:'openings',name:'Neu in Augsburg',icon:Store},
  {id:'bees',name:'Bienen',icon:Flower2},
- {id:'immobilien',name:'Immobilien',icon:House},
- {id:'jobs',name:'Jobs',icon:Briefcase},
+ {id:'immobilien',name:'Wohn- & Gartenradar',icon:House},
+ {id:'jobs',name:'Jobradar',icon:Briefcase},
 ];
 
 function findTab(id:string){

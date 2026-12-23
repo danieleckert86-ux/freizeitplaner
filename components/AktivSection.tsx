@@ -1,6 +1,5 @@
 'use client';
 import {useEffect,useState} from 'react';
-import LeisureIdeas from './LeisureIdeas';
 import {
  overviewCategories,overviewTone,overviewSummary,overviewWeekLabel,
  type AktivPlan,type AktivSnapshot,
@@ -86,8 +85,7 @@ export default function AktivSection({refreshVersion=0}:{refreshVersion?:number}
  .anti-overview .tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.anti-overview .history{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;text-align:center;margin-top:20px}.anti-overview .dot{display:inline-block;width:12px;height:12px;border-radius:50%}.anti-overview .week{font-size:12px;color:#697d70;margin-top:5px}.anti-overview .notice{background:#fff;border-radius:15px;padding:18px;margin-top:20px}.anti-overview button:disabled{opacity:.6;cursor:wait}
  @media(max-width:700px){.anti-overview{padding:18px 12px 24px}.anti-overview #aktiv-title{font-size:30px}.anti-overview .cards{grid-template-columns:1fr;gap:14px}.anti-overview .card{padding:14px}.anti-overview .history{gap:2px}.anti-overview .week{font-size:10px}}
  `}</style><div className="wrap">
-  <div className="top"><div><h2 id="aktiv-title">Aktiv</h2><p className="muted">Deine Wochenübersicht{data?' · '+overviewWeekLabel(data.week):''}</p></div><button className="button secondary" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>{busy?'Lade Wochenstand …':'Stand aktualisieren'}</button></div>
-  <LeisureIdeas refreshVersion={refreshVersion+refresh}/>
+  <div className="top"><div><h2 id="aktiv-title">Wochenziele</h2><p className="muted">Deine Wochenübersicht{data?' · '+overviewWeekLabel(data.week):''}</p></div><button className="button secondary" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>{busy?'Lade Wochenstand …':'Stand aktualisieren'}</button></div>
   {summary&&<p role="status" style={{color:colors[summary.tone as keyof typeof colors],fontSize:20,fontWeight:700}}>{summary.tone==='red'?'🔴':summary.tone==='orange'?'🟠':'🟢'} {summary.label}</p>}
   {error&&<p className="notice" role="alert">{error}</p>}
   {data&&<><div className="cards">{overviewCategories.map(key=>{

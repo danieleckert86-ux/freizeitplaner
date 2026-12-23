@@ -48,7 +48,7 @@ export default function JobsSection({refreshVersion}:{refreshVersion:number}){
   return <section className={styles.section} aria-labelledby="jobradar-heading">
     <div className={styles.heading}>
       <span className={styles.symbol}><Briefcase aria-hidden="true" size={18}/></span>
-      <div><h2 id="jobradar-heading">Jobs</h2><p>Neue, geprüfte Stellen aus dem Jobradar.</p></div>
+      <div><h2 id="jobradar-heading">Jobradar</h2><p>Neue, geprüfte Stellen aus dem Jobradar.</p></div>
     </div>
     <RadarSources kind="jobs" refreshVersion={refreshVersion}/>
     {hideError&&<p role="alert" className="error">{hideError}</p>}

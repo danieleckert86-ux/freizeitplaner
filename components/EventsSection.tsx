@@ -5,6 +5,7 @@ import {MapPin,ArrowUpRight,CalendarDays} from 'lucide-react';
 import SectionPicker from './SectionPicker';
 import EventDateFilter from './EventDateFilter';
 import EventCover from './EventCover';
+import LeisureIdeas from './LeisureIdeas';
 import {eventDateLabel} from '../lib/event-date-label';
 import {eventPreviewWindow} from '../lib/event-date-filter';
 import {personalEventCategories,filterPersonalEvents,publicPersonalEvent,type PersonalCategory,type PersonalEvent} from '../lib/personal-events';
@@ -69,7 +70,9 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
  }
  const selectedDay=period==='week'&&day>=windowRange.start&&day<=windowRange.end?day:'all';
  const shown=filterPersonalEvents(items,category,windowRange.start,period==='week'?windowRange.end:undefined,selectedDay);
- return <section className="event-highlights" aria-labelledby="events-title">
+ return <>
+  <LeisureIdeas refreshVersion={refreshVersion}/>
+  <section className="event-highlights" aria-labelledby="events-title">
   <div className="section-top"><div><h2 id="events-title">Veranstaltungstipps.</h2><p className="event-intro">Persönlich ausgewählte Termine. Direkt beim Veranstalter geprüft.</p></div></div>
   <SectionPicker label="Kategorie" value={category} onChange={choose} options={categories}>
    <div className="event-source-filter event-category-tabs" role="group" aria-label="Veranstaltungskategorie">
@@ -83,5 +86,6 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
    {shown.length>0?<div className="event-grid">{shown.map(item=><EventCard key={item.id} item={item}/>)}</div>:
      !error&&<p className="empty" role="status">Keine bestätigten Termine in dieser Auswahl. Neue Tipps erscheinen hier automatisch.</p>}
   </>}
- </section>;
+  </section>
+ </>;
 }

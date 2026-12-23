@@ -23,3 +23,23 @@ test('uses Berlin local time, tomorrow preview and hides expired ideas',()=>{
  assert.equal(displayLeisure(parsed,new Date('2026-12-27T09:00:00Z')).weekend.length,0);
  assert.deepEqual(weekendFor('2026-12-27'),{start:'2027-01-02',end:'2027-01-03'});
 });
+
+test('Today and Weekend belongs to Events only; events and weekly overview remain intact',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const [events,aktiv,page]=await Promise.all(['../components/EventsSection.tsx','../components/AktivSection.tsx','../app/page.tsx'].map(path=>readFile(new URL(path,import.meta.url),'utf8')));
+ assert.match(events,/<LeisureIdeas refreshVersion=\{refreshVersion\}\/>/);
+ assert.match(events,/filterPersonalEvents\(/);
+ assert.match(events,/<EventDateFilter /);
+ assert.doesNotMatch(aktiv,/LeisureIdeas/);
+ assert.match(aktiv,/Deine Wochenübersicht/);
+ assert.match(page,/active==='city-events'&&<EventsSection/);
+ assert.match(page,/active==='aktiv'&&<AktivSection/);
+});
+
+test('Navigation displays the seven approved labels while preserving route IDs',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const page=await readFile(new URL('../app/page.tsx',import.meta.url),'utf8');
+ const expected=[['aktiv','Wochenziele'],['city-events','Freizeit & Events'],['tours','Ausflüge & Touren'],['openings','Neu in Augsburg'],['news','Nachrichten'],['immobilien','Wohn- & Gartenradar'],['jobs','Jobradar'],['weather','Wetter'],['kayak','Sport'],['cinema','Kino & Streaming'],['bees','Bienen']];
+ for(const [id,name] of expected)assert.ok(page.includes(`id:'${id}',name:'${name}'`),id);
+ assert.match(page,/url.searchParams.set\('bereich',id\)/);
+});

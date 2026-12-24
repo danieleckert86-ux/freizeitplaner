@@ -10,7 +10,7 @@ export const housingStatus = {
   not_scheduled:'Für diesen Lauf nicht eingeplant',
 } as const;
 export type HousingStatus=keyof typeof housingStatus;
-export type RemoteRadarKind='jobs'|'housing';
+export type RemoteRadarKind='jobs'|'housing'|'garden';
 export type RadarKind=RemoteRadarKind|'neuorientierung';
 const housingReasons={
   access_blocked:'Der Zugriff wurde von der Quelle blockiert.',
@@ -34,11 +34,11 @@ export type HousingRunState='running'|'partial'|'completed'|'failed'|'unknown'|'
 export type HousingRun={state:HousingRunState;startedAt:string|null;finishedAt:string|null;observedAt:string|null;coverageMatchesRun:boolean};
 export type Health={updated:string;phase:string;current:string|null;issue:string|null;total:number;processed:number;good:number;failed:number;limited:number;retries:number;breaks:number;resumes:number;recoveries:number|null;found:number;fresh:number};
 export type RadarInfo={health?:Health;mixedSourceRuns?:boolean;sources:HousingSource[];startedAt:string|null;finishedAt:string|null;ruleRevision:RuleRevision|null;run?:HousingRun};
-export type JobInfo=RadarInfo & {names:string[]};
+export type JobInfo=RadarInfo & {names:string[];newCount?:number};
 export type CoverageStatus=HousingStatus|'monitor_checked';
 export type CoverageSource=Omit<HousingSource,'status'> & {status:CoverageStatus; key?:string; href?:string; track?:Track; evidence?:string|null};
 export type CoverageTotals={checked:number; scheduled:number; processed:number; monitored:number};
-export type CoverageInfo=Omit<RadarInfo,'sources'> & {sources:CoverageSource[]; totals?:CoverageTotals};
+export type CoverageInfo=Omit<RadarInfo,'sources'> & {sources:CoverageSource[]; totals?:CoverageTotals;newCount?:number;sourceTotalsKnown?:boolean};
 export const coverageLabels={...housingStatus,monitor_checked:'Betriebsseiten ohne öffentliche Stellenliste'} as const;
 export const coverageOrder:CoverageStatus[]=['partial','blocked','failed','in_progress','not_checked','checked','monitor_checked','not_scheduled'];
 export const reorientationTracks:Record<Track,string>={plants:'Pflanzenzucht',applied:'Angewandte Fachrollen'};
@@ -95,7 +95,8 @@ export function projectJobSources(rows:Record<string,unknown>[]):JobInfo{
   const failed=sources.filter(x=>x.status==='failed').length;
   const state:HousingRunState=!startedAt?'never':!finishedAt||!scheduled?'unknown':
     checked===scheduled?'completed':failed===scheduled?'failed':'partial';
-  return {names:sources.map(x=>x.name),sources,ruleRevision:null,startedAt,finishedAt,
+  const newCount=safeCount(first?.new_count);
+  return {names:sources.map(x=>x.name),sources,ruleRevision:null,startedAt,finishedAt,...(newCount===undefined?{}:{newCount}),
     run:{state,startedAt,finishedAt,observedAt:safeDate(first?.run_observed_at),coverageMatchesRun:startedAt!==null}};
 }
 
@@ -170,4 +171,48 @@ export function projectReorientationCoverage(data:ReorientationFeed):CoverageInf
   })).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   return {sources,startedAt,finishedAt,ruleRevision:null,totals,
     run:{state,startedAt,finishedAt,observedAt:null,coverageMatchesRun:startedAt!==null}};
+}
+
+function safeCount(value:unknown):number|undefined {
+  const number=typeof value==='number'||typeof value==='string'&&/^\d+$/.test(value)?Number(value):NaN;
+  return Number.isSafeInteger(number)&&number>=0?number:undefined;
+}
+
+export function projectGardenSources(rows:Record<string,unknown>[]):CoverageInfo {
+  const first=rows[0],startedAt=safeDate(first?.run_started_at),finishedAt=safeDate(first?.run_finished_at);
+  const sources:CoverageSource[]=[];
+  for(const row of rows){
+    const name=nameOf(row);
+    if(!name||sources.some(s=>s.name===name))continue;
+    const status=typeof row.status==='string'&&Object.hasOwn(housingStatus,row.status)?row.status as HousingStatus:'not_checked';
+    const reason=reasonOf(row.reason_code);
+    const checked=safeCount(row.checked_count),total=safeCount(row.total_count);
+    const listingCounts:ListingCount[]|undefined=checked!==undefined||total!==undefined?
+      checked!==undefined&&total!==undefined&&checked>total?undefined:[{scope:'all',checked:checked??null,total:total??null}]:undefined;
+    sources.push({name,status,checkedAt:safeDate(row.checked_at),...(reason?{reason}:{}),...(listingCounts?{listingCounts}:{})});
+  }
+  sources.sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const known=first?.source_totals_known===true||first?.source_totals_known==='t';
+  const totals=summarizeRadarSources(sources);
+  const raw=first?.run_state;
+  const state:HousingRunState=!startedAt?'never':!finishedAt?'unknown':raw==='failed'?'failed':
+    raw==='completed'&&known&&totals.scheduled>0&&totals.checked===totals.scheduled?'completed':'partial';
+  const newCount=safeCount(first?.new_count);
+  return {sources,startedAt,finishedAt,ruleRevision:null,sourceTotalsKnown:known,totals,
+    ...(newCount===undefined?{}:{newCount}),
+    run:{state,startedAt,finishedAt,observedAt:safeDate(first?.run_observed_at),coverageMatchesRun:startedAt!==null}};
+}
+
+/** Keep all compact summaries based on actual counters, not a guessed complete run. */
+export function compactRadarCounts(data:CoverageInfo|undefined|null){
+  if(!data)return null;
+  const h=data.health;
+  if(h)return {processed:h.processed,scheduled:h.total,checked:h.good,gaps:h.limited+h.failed,
+    open:Math.max(0,h.total-h.processed),monitored:0,known:true};
+  if(!data.run?.coverageMatchesRun)return null;
+  const totals=data.totals??summarizeRadarSources(data.sources);
+  if(!totals.scheduled)return null;
+  return {processed:totals.processed,scheduled:totals.scheduled,checked:totals.checked,
+    gaps:Math.max(0,totals.processed-totals.checked-totals.monitored),
+    open:Math.max(0,totals.scheduled-totals.processed),monitored:totals.monitored,known:data.sourceTotalsKnown!==false};
 }

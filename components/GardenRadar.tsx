@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {gardenKinds,type GardenListing} from '../lib/garden-feed';
 import styles from './GardenRadar.module.css';
+import RadarSources from './RadarSources';
 
 export default function GardenRadar({refreshVersion,onCountChange}:{refreshVersion:number;onCountChange?:(count:number|null)=>void}){
   const [results,setResults]=useState<GardenListing[]|null>(null);
@@ -18,7 +19,7 @@ export default function GardenRadar({refreshVersion,onCountChange}:{refreshVersi
   },[refreshVersion,retry]);
   return <section aria-labelledby="gartenradar-heading">
     <h3 id="gartenradar-heading">Gartenradar</h3>
-    <p>Separate Angebote für Gärten und Freizeitgrundstücke. Baugrundstücke findest du weiterhin im Wohnradar.</p>
+    <RadarSources kind="garden" refreshVersion={refreshVersion}/>
     {error?<p className="error" role="alert">Gartenradar konnte nicht geladen werden. <button type="button" onClick={()=>{setError(false);setRetry(n=>n+1);}}>Erneut versuchen</button></p>:
     results===null?<p className="loading-panel" role="status">Gartenangebote werden geladen …</p>:
     results.length===0?<p className="loading-panel">Aktuell sind keine bestätigten Gartenangebote hinterlegt. Neue bestätigte Treffer erscheinen hier.</p>:

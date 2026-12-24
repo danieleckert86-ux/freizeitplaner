@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {housingRuleState,listingCountLabel,projectHousingSources,projectJobSources,projectReorientationCoverage,summarizeHousing,summarizeHousingProgress,summarizeRadarSources} from '../lib/radar-sources.ts';
+import {compactRadarCounts,projectGardenSources,housingRuleState,listingCountLabel,projectHousingSources,projectJobSources,projectReorientationCoverage,summarizeHousing,summarizeHousingProgress,summarizeRadarSources} from '../lib/radar-sources.ts';
 
 test('Job coverage shows final, partial and open sources without private journal data',()=>{
  const data=projectJobSources([
@@ -145,4 +145,23 @@ test('housing coverage keeps per-source timestamps, label codes and mixed search
  assert.equal(data.sources[0].listingCounts?.[0].checkedAt,'2026-12-19T13:00:00.000Z');
  assert.equal(data.sources[0].listingCounts?.[0].total,null);
  assert.equal(data.sources[1].reason,undefined);
+});
+
+test('Compact radar summaries keep source gaps, open sources and different coverage scopes distinct',()=>{
+ const started='2026-12-24T08:07:00Z',finished='2026-12-24T08:09:00Z';
+ const common={run_started_at:started,run_finished_at:finished,run_state:'partial',new_count:0,source_totals_known:false};
+ const garden=projectGardenSources([{...common,name:'Stadtverband',status:'checked',checked_count:0,total_count:0},{...common,name:'Portal',status:'partial',total_count:9,reason_code:'pagination_incomplete'},{...common,name:'Offen',status:'not_checked'}]);
+ assert.equal(garden.run?.state,'partial');
+ assert.equal(garden.newCount,0);
+ assert.deepEqual(compactRadarCounts(garden),{processed:2,scheduled:3,checked:1,gaps:1,open:1,monitored:0,known:false});
+ assert.deepEqual(garden.sources.find(s=>s.name==='Stadtverband')?.listingCounts,[{scope:'all',checked:0,total:0}]);
+ assert.equal(projectGardenSources([]).run?.state,'never');
+ assert.equal(projectGardenSources([{...common,run_finished_at:null,run_state:'running'}]).run?.state,'unknown');
+ assert.equal(projectGardenSources([{...common,run_state:'completed',name:'A',status:'checked',source_totals_known:true}]).run?.state,'completed');
+ assert.equal(projectGardenSources([{...common,run_state:'completed',name:'A',status:'checked'}]).run?.state,'partial');
+ const jobs=projectJobSources([{name:'A',status:'checked',run_started_at:started,run_finished_at:finished,new_count:'0'},{name:'B',status:'failed'},{name:'C',status:'not_scheduled'}]);
+ assert.equal(jobs.newCount,0);
+ assert.deepEqual(compactRadarCounts(jobs),{processed:2,scheduled:2,checked:1,gaps:1,open:0,monitored:0,known:true});
+ const housing=projectHousingSources([{name:'A',status:'checked',activity_started_at:started,activity_finished_at:finished,activity_state:'partial',updated:finished,phase:'Mit Prüflücken',processed:69,total:69,good:53,failed:0,limited:16,found_count:2,new_count:0}]);
+ assert.deepEqual(compactRadarCounts(housing),{processed:69,scheduled:69,checked:53,gaps:16,open:0,monitored:0,known:true});
 });

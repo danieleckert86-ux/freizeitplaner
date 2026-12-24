@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ChevronDown,ExternalLink,Info} from 'lucide-react';
-import {listingCountLabel,coverageLabels,coverageOrder,housingRuleState,reorientationTracks,summarizeRadarSources,type CoverageInfo,type RadarKind,type RemoteRadarKind} from '../lib/radar-sources';
+import {ChevronDown,ExternalLink} from 'lucide-react';
+import {compactRadarCounts,listingCountLabel,coverageLabels,coverageOrder,housingRuleState,reorientationTracks,summarizeRadarSources,type CoverageInfo,type RadarKind,type RemoteRadarKind} from '../lib/radar-sources';
 import type {Track} from '../lib/neuorientierung-feed';
 import styles from './RadarSources.module.css';
 
@@ -47,53 +47,56 @@ function RemoteRadarSources({kind,refreshVersion}:{kind:RemoteRadarKind;refreshV
 function RadarStatusPanel({kind,data,loading,error,retry,track='all'}:{
   kind:RadarKind;data:CoverageInfo|null;loading:boolean;error:boolean;retry:()=>void;track?:Track|'all';
 }){
-  return <>
-    <RunBanner kind={kind} data={loading?null:data} loading={loading} error={error} retry={retry}/>
-    <details className={styles.root}>
-      <summary className={styles.summary}>
-        <Info size={16} aria-hidden="true"/>
-        <span>Info: Quellen und Suchstand</span>
-        <ChevronDown className={styles.chevron} size={16} aria-hidden="true"/>
-      </summary>
-      <div className={styles.panel}>
-        <SearchRules kind={kind} revision={data?.ruleRevision??null}/>
-        {loading?<p role="status">Quellen werden geladen …</p>:
-          error?<p role="alert">Quellenübersicht ist gerade nicht erreichbar. <button type="button" className={styles.retry} onClick={retry}>Erneut versuchen</button></p>:
-          data&&<SourceCoverage data={data} kind={kind} track={track}/>}
+  const available=loading||error?null:data;
+  const run=available?.run;
+  const h=kind==='housing'?available?.health:undefined;
+  const stale=h&&run?.observedAt&&!run.finishedAt&&Date.parse(run.observedAt)-Date.parse(h.updated)>=900000;
+  const counts=compactRadarCounts(available);
+  const title=error?'Suchstatus nicht erreichbar':loading?'Suchstatus wird geladen …':stale?'Suche ohne Aktivität':h?.phase&&run&&!run.finishedAt?h.phase:run?runLabels[run.state]:runLabels.unknown;
+  const mainTime=run?.finishedAt??h?.updated??run?.startedAt;
+  const fresh=h?.fresh??available?.newCount;
+  return <details className={styles.root} data-state={run?.state??'unknown'} aria-label={radarLabels[kind]}>
+    <summary className={styles.summary}>
+      <div className={styles.summaryContent}>
+        <div className={styles.titleRow}><strong role="status">{title}</strong>{mainTime&&<small><RunTime value={mainTime}/></small>}</div>
+        {counts&&<span className={styles.metrics}>
+          {counts.known?`${counts.processed}/${counts.scheduled} Quellen`:`${counts.processed} Quellen protokolliert`} · {counts.checked} vollständig
+          {counts.gaps>0&&<> · <span className={styles.gap}>{counts.gaps} mit Prüflücken</span></>}
+          {counts.open>0&&` · ${counts.open} offen`}
+          {counts.monitored>0&&` · ${counts.monitored} gesichtet`}
+        </span>}
+        {fresh!==undefined&&<span className={styles.results}><b>{fresh} neu</b>{h&&h.found>h.fresh&&` · ${h.found-h.fresh} bestehende erneut erfasst`}</span>}
       </div>
-    </details>
-  </>;
+      <ChevronDown className={styles.chevron} size={19} aria-hidden="true"/>
+    </summary>
+    <div className={styles.panel}>
+      {error?<p role="alert">Suchstatus gerade nicht erreichbar. <button type="button" className={styles.retry} onClick={retry}>Erneut versuchen</button></p>:loading?<p role="status">Suchstatus wird geladen …</p>:<>
+        <div className={styles.runDetails}>
+          <h3>Suchstand</h3>
+          {run?.startedAt&&<p>Start: <RunTime value={run.startedAt}/>{run.state==='unknown'&&!run.finishedAt&&' · kein aktiver Lauf bestätigt'}</p>}
+          {run?.finishedAt&&<p>Beendet: <RunTime value={run.finishedAt}/></p>}
+          {h&&<>
+            <p>Letzte Aktivität: <RunTime value={h.updated}/></p>
+            {h.current&&<p>{h.phase==='Aktiv'?'In Prüfung':'Als Nächstes'} · {h.current}</p>}
+            <p>{h.good} vollständig · {h.limited} teilweise · {h.failed} gesperrt oder fehlgeschlagen · {Math.max(0,h.total-h.processed)} offen</p>
+            {h.retries>0&&!run?.finishedAt&&<p>{h.retries} Nachprüfungen ausstehend</p>}
+            <p>{h.resumes} Fortsetzungen{h.recoveries!==null&&<> · {h.breaks} Unterbrechungen · {h.recoveries} Wiederanläufe</>}</p>
+            {h.issue&&<p>Hinweis: {h.issue}</p>}
+          </>}
+          {stale&&<p>Keine Aktivität seit mindestens 15 Minuten.</p>}
+          {run?.observedAt&&<p>Suchstatus geprüft: <RunTime value={run.observedAt}/></p>}
+        </div>
+        {available&&<SourceCoverage data={available} kind={kind} track={track}/>}
+        <SearchRules kind={kind} revision={available?.ruleRevision??null}/>
+      </>}
+    </div>
+  </details>;
 }
 
-const runLabels={running:'Suche läuft',partial:'Suche beendet · mit Prüflücken',completed:'Suche beendet · vollständig',failed:'Suche beendet · fehlgeschlagen',unknown:'Suchstatus nicht bestätigt',never:'Noch kein Suchlauf protokolliert'} as const;
-const radarLabels={housing:'Wohnradar-Suchstatus',jobs:'Jobradar-Suchstatus',neuorientierung:'Neuorientierung-Suchstatus'} as const;
+const runLabels={running:'Suche läuft',partial:'Beendet · Prüflücken',completed:'Beendet · vollständig',failed:'Beendet · fehlgeschlagen',unknown:'Suchstatus nicht bestätigt',never:'Noch kein Suchlauf protokolliert'} as const;
+const radarLabels={housing:'Wohnradar-Suchstatus',jobs:'Jobradar-Suchstatus',garden:'Gartenradar-Suchstatus',neuorientierung:'Neuorientierung-Suchstatus'} as const;
 
 function RunTime({value}:{value:string}){return <time dateTime={value}>{date.format(new Date(value))} Uhr</time>;}
-
-function RunBanner({kind,data,loading,error,retry}:{kind:RadarKind;data:CoverageInfo|null;loading:boolean;error:boolean;retry:()=>void}){
-  const run=error?undefined:data?.run;
-  const h=kind==='housing'&&!error?data?.health:undefined;
-  const stale=h&&run?.observedAt&&!run.finishedAt&&Date.parse(run.observedAt)-Date.parse(h.updated)>=900000;
-  const {processed,scheduled,checked,monitored}=data?.totals??summarizeRadarSources(data?.sources??[]);
-  return <section className={styles.runBanner} data-state={run?.state??'unknown'} aria-label={radarLabels[kind]}>
-    <strong role="status">{error?'Suchstatus gerade nicht erreichbar':stale?'Keine Aktivität seit mindestens 15 Minuten':h?.phase&&run&&!run.finishedAt?h.phase:run?runLabels[run.state]:loading?'Suchstatus wird geladen …':runLabels.unknown}</strong>
-    {error?<button type="button" className={styles.retry} onClick={retry}>Erneut versuchen</button>:<>
-      {h&&<>
-        {run?.finishedAt&&run.startedAt&&<span>Start <RunTime value={run.startedAt}/></span>}
-        <span>Letzte Aktivität <RunTime value={h.updated}/></span>
-        {h.current&&<span>{h.phase==='Aktiv'?'In Prüfung':'Als Nächstes'} · {h.current}</span>}
-        <span>{h.processed} von {h.total} bearbeitet · {h.good} vollständig · {h.total-h.processed} offen · {h.limited} teilweise · {h.failed} gesperrt oder fehlgeschlagen</span>
-        {h.retries>0&&!run?.finishedAt&&<span>{h.retries} Nachprüfungen ausstehend</span>}
-        <span>{h.found} Immobilien im Lauf erfasst · {h.fresh} neu</span>
-        <small>{h.resumes} Fortsetzungen{h.recoveries!==null&&<> · {h.breaks} Unterbrechungen · {h.recoveries} Wiederanläufe</>}</small>
-        {h.issue&&<span>Hinweis · {h.issue}</span>}
-      </>}
-      {run?.finishedAt?<span>Beendet: <RunTime value={run.finishedAt}/></span>:run?.startedAt&&<span>Gestartet: <RunTime value={run.startedAt}/>{run.state==='unknown'&&' · kein aktiver Lauf bestätigt'}</span>}
-      {!h&&run?.coverageMatchesRun&&scheduled>0&&<span>{processed} von {scheduled} Quellen bearbeitet · {checked} vollständig geprüft{monitored>0&&` · ${monitored} Betriebsseiten ohne Stellenliste gesichtet`}</span>}
-      {run?.observedAt&&<small>Suchstatus geprüft: <RunTime value={run.observedAt}/></small>}
-    </>}
-  </section>;
-}
 
 function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;track:Track|'all'}){
   const {checked,scheduled,monitored}=data.totals??summarizeRadarSources(data.sources);
@@ -103,7 +106,7 @@ function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;trac
     {data.mixedSourceRuns?<p>Die Quellen können zuletzt in unterschiedlichen Suchläufen geprüft worden sein. Das jeweilige Prüfdatum steht bei der Quelle.</p>:data.startedAt?<p>
       {data.finishedAt?'Stand: ':'Protokolliert seit '}
       <RunTime value={data.finishedAt??data.startedAt}/>
-      {' · '}{checked} von {scheduled} eingeplanten Quellen vollständig geprüft.
+      {' · '}{data.sourceTotalsKnown===false?checked+' vollständig geprüfte, '+scheduled+' protokollierte Quellen (Gesamtzahl offen).':checked+' von '+scheduled+' eingeplanten Quellen vollständig geprüft.'}
     </p>:<p>Noch kein protokollierter Suchlauf.</p>}
     {kind==='jobs'&&data.startedAt&&<p>{data.sources.filter(x=>x.status==='partial').length} teilweise geprüft · {data.sources.filter(x=>x.status==='not_checked'||x.status==='in_progress').length} offen.</p>}
     {kind==='neuorientierung'&&<>
@@ -121,7 +124,7 @@ function SourceCoverage({data,kind,track}:{data:CoverageInfo;kind:RadarKind;trac
           {kind!=='neuorientierung'&&status!=='not_scheduled'&&<small className={styles.listingCounts}>
             {listingCounts?.length?listingCounts.map(count=><span key={count.scope}>{count.scope==='all'?'':({house:'Häuser',apartment:'Wohnungen',land:'Grundstücke'} as const)[count.scope]+': '}{listingCountLabel(count)}{kind==='housing'&&count.scope!=='all'&&<> · {count.status?coverageLabels[count.status]:'Prüfstatus unbekannt'} · {count.checkedAt?<>zuletzt geprüft: <RunTime value={count.checkedAt}/></>:'Prüfzeitpunkt unbekannt'}</>}{kind==='housing'&&count.reason&&<> · Grund: {count.reason}</>}</span>):listingCountLabel()}
           </small>}
-          {kind==='housing'&&(reason||['partial','blocked','failed'].includes(status))&&<small className={styles.evidence}>Grund: {reason??'Nicht öffentlich protokolliert.'}</small>}
+          {(kind==='housing'||kind==='garden')&&(reason||['partial','blocked','failed'].includes(status))&&<small className={styles.evidence}>Grund: {reason??'Nicht öffentlich protokolliert.'}</small>}
           {evidence&&<small className={styles.evidence}>{evidence}</small>}
         </li>)}</ul>
       </div>;
@@ -142,6 +145,9 @@ function SearchRules({kind,revision}:{kind:RadarKind;revision:CoverageInfo['rule
         <li>Karriereseiten und ergänzende öffentliche Quellen; Standort und aktive Originalanzeige werden geprüft.</li>
         <li>Mehrfach veröffentlichte Stellen erscheinen nur einmal.</li>
       </ul>
+    </>:kind==='garden'?<>
+      <p>Eigenständig nutzbare Garten- und Freizeitgrundstücke zum Kauf, zur Miete oder Pacht. Baugrundstücke stehen im Wohnradar.</p>
+      <ul><li>Nur konkrete öffentlich bestätigte Angebote; Wartelisten sind keine freien Parzellen.</li><li>Lagefilter wie im Wohnradar; Quelllücken werden offen ausgewiesen.</li></ul>
     </>:kind==='neuorientierung'?<>
       <p>Eigene Suche und Quellen, unabhängig vom Jobradar.</p>
       <ul>

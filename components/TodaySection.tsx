@@ -1,4 +1,6 @@
 'use client';
+import {HideFindButton,useHiddenFinds} from './HiddenFinds';
+import {makeFind,leisureFindKey} from '../lib/hidden-finds';
 import {useEffect,useState} from 'react';
 import {ArrowRight,CalendarDays,CloudSun,House,Briefcase,Newspaper,Store} from 'lucide-react';
 import {parseLeisureEdition,type LeisureEdition} from '../lib/personal-leisure';
@@ -26,6 +28,7 @@ function statusText(source:Resource,valid:string|null){
  return valid??'Aktueller Stand nicht eindeutig verfügbar.';
 }
 export default function TodaySection({refreshVersion,selectArea}:{refreshVersion:number;selectArea:(id:string,subArea?:'calendar'|'ideas')=>void}){
+ const hiddenFinds=useHiddenFinds();
  const [now,setNow]=useState<Date|null>(null),[sources,setSources]=useState(initial),[hidden,setHidden]=useState<Set<string>|null>(null);
  const [openingsChange,setOpeningsChange]=useState<OpeningChange|null>(null);
  useEffect(()=>{
@@ -49,10 +52,10 @@ export default function TodaySection({refreshVersion,selectArea}:{refreshVersion
  const weather=now&&sources.weather.status==='ok'?currentWeather(sources.weather.value,now):null;
  const ideasEdition:LeisureEdition|null=sources.ideas.status==='ok'?parseLeisureEdition(field(sources.ideas.value,'edition')):null;
  const newsEdition:PersonalNewsEdition|null=sources.news.status==='ok'?parsePersonalNews(field(sources.news.value,'edition')):null;
- const ideas=now?todayIdeas(ideasEdition,now):[],news=now?todayNews(newsEdition,now):null;
+ const ideas=now?todayIdeas(ideasEdition,now).filter(idea=>hiddenFinds.visible('idea',leisureFindKey(idea))):[],news=now?todayNews(newsEdition,now):null;
  const housing=now&&sources.housing.status==='ok'?todayHousingCount(field(sources.housing.value,'items'),now):null;
  const jobs=now&&sources.jobs.status==='ok'?todayJobCount(field(sources.jobs.value,'items'),hidden,now):null;
- const events=now&&sources.events.status==='ok'?todayEventCount(field(sources.events.value,'items'),now):null;
+ const events=now&&sources.events.status==='ok'?todayEventCount(field(sources.events.value,'items'),now,hiddenFinds.items===null?null:new Set(hiddenFinds.items.filter(x=>x.kind==='event').map(x=>x.item_key))):null;
  const openingMessage=openingsChange?(openingsChange.kind==='initial'?'Vergleichsbasis auf diesem Gerät erfasst':openingsChange.count===0?'Keine neuen Einträge seit Vergleich':openingsChange.count+' '+(openingsChange.count===1?'neuer Eintrag':'neue Einträge')+' seit Vergleich'):null;
  const newsMessage=news?(news.count+' Artikel in der heutigen Ausgabe'+(news.partial?' · teilweise verfügbar':'')):
   newsEdition?'Letzte Ausgabe: '+dayLabel.format(new Date(newsEdition.edition_date+'T12:00:00Z')):field(sources.news.value,'edition')===null?'Noch keine Tagesausgabe hinterlegt.':null;
@@ -63,8 +66,8 @@ export default function TodaySection({refreshVersion,selectArea}:{refreshVersion
    <button className="today-link" type="button" onClick={()=>selectArea('weather')}>Zum Wetter <ArrowRight size={16}/></button>
   </div>
   <div className="today-subheading"><div><h3>Heute unternehmen</h3><p>Persönlich ausgewählte Ideen für den restlichen Tag.</p></div><button className="today-link" type="button" onClick={()=>selectArea('city-events','ideas')}>Alle Tipps <ArrowRight size={16}/></button></div>
-  {ideas.length>0?<div className="today-ideas">{ideas.map((idea,index)=><article className="today-card today-idea" key={idea.title}>
-    <small>{index===0?'★ Favorit · ':''}{idea.time_window}</small><h4>{idea.title}</h4><p>{idea.description}</p><p className="today-meta">{idea.place} · {idea.duration} · {idea.cost}</p>
+  {hiddenFinds.items===null?<p className="today-card today-empty">{hiddenFinds.error||'Ausblendungen werden geladen …'}</p>:ideas.length>0?<div className="today-ideas">{ideas.map((idea,index)=><article className="today-card today-idea" key={idea.title}>
+    <small>{index===0?'★ Favorit · ':''}{idea.time_window}</small><h4>{idea.title}</h4><p>{idea.description}</p><p className="today-meta">{idea.place} · {idea.duration} · {idea.cost}</p><HideFindButton find={makeFind('idea',leisureFindKey(idea),idea.title+' · '+idea.date)}/>
    </article>)}</div>:<p className="today-card today-empty">{statusText(sources.ideas,ideasEdition?'Kein aktueller Tipp für den restlichen Tag. Weitere Ideen und das Wochenende findest du bei Freizeit & Events.':field(sources.ideas.value,'edition')===null?'Noch keine bestätigten Heute-Tipps.':null)}</p>}
   <div className="today-subheading"><div><h3>Was gibt's Neues?</h3><p>Tagesausgabe, neue Kuratierungen und sichtbare Radartreffer.</p></div></div>
   <div className="today-alerts">

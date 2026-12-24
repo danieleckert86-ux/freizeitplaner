@@ -62,13 +62,13 @@ export function currentWeather(value:unknown,now:Date){
 }
 
 // Count only public feed entries newly added to Alltagsblick, not refreshed.
-export function todayEventCount(value:unknown,now:Date):number|null{
- if(!Array.isArray(value))return null;
+export function todayEventCount(value:unknown,now:Date,hidden:Set<string>|null=new Set()):number|null{
+ if(!Array.isArray(value)||!hidden)return null;
  const day=localDay(now),ids=new Set<string>();
  for(const row of value){
   const event=publicPersonalEvent(row);
   if(!event)return null;
-  if((event.end_date||event.event_date)<day)continue;
+  if(hidden.has(event.id)||(event.end_date||event.event_date)<day)continue;
   const first=localTimestampDay(event.first_published_at);
   if(first===null||first>day)return null;
   if(first===day)ids.add(event.id);

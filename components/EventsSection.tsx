@@ -2,6 +2,8 @@
 
 import {useEffect,useState} from 'react';
 import {MapPin,ArrowUpRight,CalendarDays,Sun} from 'lucide-react';
+import {HideFindButton,HiddenFindsPanel,useHiddenFinds} from './HiddenFinds';
+import {makeFind} from '../lib/hidden-finds';
 import SectionPicker from './SectionPicker';
 import EventDateFilter from './EventDateFilter';
 import EventCover from './EventCover';
@@ -31,11 +33,12 @@ function EventCard({item,today}:{item:PersonalEvent;today:string}){
    <p className="event-footnote">{availabilityLabel[item.availability]}</p>
   </div>
   <div className="event-card-footer"><span>Geprüft: {checkedDate.format(new Date(item.last_verified_at))}</span>
-   <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Zum Veranstalter: '+item.title}>Details <ArrowUpRight size={14} aria-hidden="true"/></a></div>
+   <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Zum Veranstalter: '+item.title}>Details <ArrowUpRight size={14} aria-hidden="true"/></a><HideFindButton find={makeFind('event',item.id,item.title)}/></div>
  </article>;
 }
 
 export default function EventsSection({refreshVersion=0}:{refreshVersion?:number}){
+ const hidden=useHiddenFinds();
  const [view,setView]=useState<EventView>('ideas');
  const [category,setCategory]=useState<Category>('all'),[period,setPeriod]=useState<EventPeriod>('all');
  const [windowRange,setWindowRange]=useState(()=>eventPreviewWindow());
@@ -79,14 +82,16 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
   window.history.replaceState(null,'',url);
  }
  const range=eventPeriodRange(windowRange.start,period);
- const shown=filterPersonalEvents(items,category,range.start,range.end);
- const upcoming=filterPersonalEvents(items,'all',windowRange.start);
+ const visibleItems=items.filter(item=>hidden.visible('event',item.id));
+ const shown=filterPersonalEvents(visibleItems,category,range.start,range.end);
+ const upcoming=filterPersonalEvents(visibleItems,'all',windowRange.start);
  return <section className="event-browser" aria-labelledby="event-browser-title">
   <div className="section-top"><div><span className="eyebrow">Augsburg &amp; Umgebung</span><h2 id="event-browser-title">Freizeit &amp; Events</h2></div></div>
   <div className="event-view-switch" role="group" aria-label="Freizeitansicht">
    <button type="button" aria-pressed={view==='ideas'} aria-controls="event-ideas-panel" onClick={()=>chooseView('ideas')}><Sun size={20} aria-hidden="true"/><span>Heute &amp; Wochenende<small>Persönliche Ideen</small></span></button>
-   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" aria-label="Veranstaltungskalender" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Kalender<small>{!loading&&!error?upcoming.length+' '+(upcoming.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
+   <button type="button" aria-pressed={view==='calendar'} aria-controls="event-calendar-panel" aria-label="Veranstaltungskalender" onClick={()=>chooseView('calendar')}><CalendarDays size={20} aria-hidden="true"/><span>Kalender<small>{!loading&&!error&&hidden.items!==null?upcoming.length+' '+(upcoming.length===1?'Termin':'Termine')+' im Kalender':'Termine entdecken'}</small></span></button>
   </div>
+  <HiddenFindsPanel kinds={['event','idea']}/>
   <div id="event-ideas-panel" hidden={view!=='ideas'}>{view==='ideas'&&<LeisureIdeas refreshVersion={refreshVersion}/>}</div>
   <div id="event-calendar-panel" hidden={view!=='calendar'}>{view==='calendar'&&<section className="event-highlights" aria-labelledby="events-title">
   <div className="section-top"><div><h2 id="events-title">Veranstaltungskalender</h2><p className="event-intro">Persönlich ausgewählte Termine. Direkt beim Veranstalter geprüft.</p></div></div>
@@ -97,7 +102,7 @@ export default function EventsSection({refreshVersion=0}:{refreshVersion?:number
    </div>
   </SectionPicker>
   {error&&<p className="error" role="alert">{error}{items.length>0?' Der zuletzt geladene Stand bleibt sichtbar.':''}</p>}
-  {loading&&items.length===0?<p className="loading-panel" role="status">Veranstaltungstipps werden geladen …</p>:<>
+  {hidden.items===null?null:loading&&items.length===0?<p className="loading-panel" role="status">Veranstaltungstipps werden geladen …</p>:<>
    {(!error||items.length>0)&&<p className="event-count" aria-live="polite">{shown.length} {shown.length===1?'Veranstaltung':'Veranstaltungen'}</p>}
    {shown.length>0?<div className="event-grid">{shown.map(item=><EventCard key={item.id} item={item} today={windowRange.start}/>)}</div>:
      !error&&<p className="empty" role="status">Keine bestätigten Termine in dieser Auswahl. Neue Tipps erscheinen hier automatisch.</p>}

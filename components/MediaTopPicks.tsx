@@ -1,5 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {HideFindButton,useHiddenFinds} from './HiddenFinds';
+import {makeFind} from '../lib/hidden-finds';
 import {ArrowUpRight,Film,Star,RefreshCw,Bookmark} from 'lucide-react';
 import {publicMediaPicks,verifyCinemaPick,verifyStreamingPick,upcomingShows,savedPick,watchedPick,type MediaPickKind,type VerifiedMediaPick} from '../lib/media-picks';
 import type {Program} from '../lib/cinema';
@@ -29,7 +31,7 @@ function PickCard({item,watchlist,now,rank}:{item:VerifiedMediaPick;watchlist:Me
   </div>
   <div className="media-pick-copy"><p><strong>Warum:</strong> {pick.reason}</p>{pick.caveat&&<p className="media-pick-caveat"><strong>Vorbehalt:</strong> {pick.caveat}</p>}</div>
   {pick.play_date&&shows.length>0&&<div className="media-pick-shows"><strong>{dateLabel.format(new Date(pick.play_date+'T12:00:00Z'))}</strong><span>{shows.slice(0,3).map(s=>s.cinema+' '+s.time).join(' · ')}{shows.length>3?' · weitere Spielzeiten':''}</span></div>}
-  <div className="media-pick-actions"><a className="media-pick-primary" href={item.href} target="_blank" rel="noopener noreferrer">{pick.provider?'Bei '+providerLabel[pick.provider]+' im Abo':'Zum Film & Programm'} <ArrowUpRight size={14} aria-hidden="true"/></a><div className="media-pick-sources"><a href={pick.description_url} target="_blank" rel="noopener noreferrer">Beschreibung ↗</a><a href={pick.review_url} target="_blank" rel="noopener noreferrer">Kritik: {pick.review_label} ↗</a></div></div>
+  <div className="media-pick-actions"><a className="media-pick-primary" href={item.href} target="_blank" rel="noopener noreferrer">{pick.provider?'Bei '+providerLabel[pick.provider]+' im Abo':'Zum Film & Programm'} <ArrowUpRight size={14} aria-hidden="true"/></a><div className="media-pick-sources"><a href={pick.description_url} target="_blank" rel="noopener noreferrer">Beschreibung ↗</a><a href={pick.review_url} target="_blank" rel="noopener noreferrer">Kritik: {pick.review_label} ↗</a></div><HideFindButton find={makeFind(pick.kind,pick.media_id,pick.title)}/></div>
  </article>;
 }
 function GoodbyePickCard({episode}:{episode:Episode}){
@@ -44,10 +46,11 @@ function GoodbyePickCard({episode}:{episode:Episode}){
   </div>
   <div className="media-pick-copy"><p><strong>{episode.title}</strong></p><p>Folge {episode.number} · {dateLabel.format(new Date(episode.listedAt+'T12:00:00Z'))}</p></div>
   <div className="media-pick-shows">Neu laut Datumsabgleich auf RTL+.</div>
-  <div className="media-pick-actions"><a className="media-pick-primary" href={episode.url} target="_blank" rel="noopener noreferrer">Auf RTL+ ansehen <ArrowUpRight size={14} aria-hidden="true"/></a></div>
+  <div className="media-pick-actions"><a className="media-pick-primary" href={episode.url} target="_blank" rel="noopener noreferrer">Auf RTL+ ansehen <ArrowUpRight size={14} aria-hidden="true"/></a><HideFindButton find={makeFind('goodbye',episode.id,episode.title)}/></div>
  </article>;
 }
 export default function MediaTopPicks({kind,refreshVersion,watchlist}:{kind:MediaPickKind;refreshVersion:number;watchlist:MediaWatchlist}){
+ const hidden=useHiddenFinds();
  const [goodbyeFeed,setGoodbyeFeed]=useState<GoodbyeOverview|null>(null),[goodbyeLoading,setGoodbyeLoading]=useState(false);
  const [items,setItems]=useState<VerifiedMediaPick[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[unconfirmed,setUnconfirmed]=useState(false),[now,setNow]=useState(()=>new Date());
  useEffect(()=>{
@@ -83,15 +86,16 @@ export default function MediaTopPicks({kind,refreshVersion,watchlist}:{kind:Medi
   const focus=()=>{if(!document.hidden)void refresh();};window.addEventListener('focus',focus);
   return()=>{active=false;controller?.abort();clearInterval(timer);clearInterval(clock);window.removeEventListener('focus',focus);};
  },[kind,refreshVersion]);
- const goodbye=kind==='streaming'?newestGoodbyeEpisode(goodbyeFeed,now):null;
- const visible=items.filter(item=>item.pick.valid_until>=localDay(now)&&!watchedPick(item.pick,watchlist.entries)&&(kind==='streaming'||!!item.pick.play_date&&!!item.shows&&upcomingShows(item.shows,item.pick.play_date,now).length>0)).slice(0,goodbye?2:3);
+ const latestGoodbye=kind==='streaming'?newestGoodbyeEpisode(goodbyeFeed,now):null;
+ const goodbye=latestGoodbye&&hidden.visible('goodbye',latestGoodbye.id)?latestGoodbye:null;
+ const visible=items.filter(item=>hidden.visible(item.pick.kind,item.pick.media_id)&&item.pick.valid_until>=localDay(now)&&!watchedPick(item.pick,watchlist.entries)&&(kind==='streaming'||!!item.pick.play_date&&!!item.shows&&upcomingShows(item.shows,item.pick.play_date,now).length>0)).slice(0,goodbye?2:3);
  const total=visible.length+(goodbye?1:0);
  return <section className="media-picks" aria-labelledby={'top-picks-'+kind}>
   <div className="media-picks-heading"><div><span className="eyebrow">Persönlich recherchiert</span><h3 id={'top-picks-'+kind}>Top 3 für dich</h3><p>{kind==='cinema'?'Kino in Augsburg · aktuelle Vorstellungen, unabhängig von deiner Listen-Auswahl':'Netflix & Disney+ · Filme und Serien'} · IMDb ab 7,8{kind==='streaming'?' · neue Goodbye-Deutschland-Folge hat Vorrang (RTL+)':''}</p></div><Star size={26} aria-hidden="true"/></div>
   {total>0&&<div className="media-picks-grid">{goodbye&&<GoodbyePickCard episode={goodbye}/>}{
    visible.map((item,index)=><PickCard key={item.pick.kind+item.pick.position+item.pick.media_id} item={item} watchlist={watchlist} now={now} rank={index+(goodbye?2:1)}/>)
   }</div>}
-  {loading?<p className="media-picks-status" role="status"><RefreshCw className="spin" size={16}/> Empfehlungen und Verfügbarkeit werden geprüft …</p>:error?<p className="media-picks-status" role="alert">Die persönlichen Film- und Serienempfehlungen sind gerade nicht erreichbar.</p>:total>0?((total<3||unconfirmed)&&<p className="media-picks-status">Nur geprüfte, aktuell verfügbare Titel; fehlende Plätze werden nicht aufgefüllt.</p>):<p className="media-picks-status">{unconfirmed?'Aktuell konnte keine Empfehlung mit bestätigter Verfügbarkeit angezeigt werden.':'Noch keine inhaltlich geprüften, aktuell verfügbaren Titel mit belegtem IMDb ≥ 7,8.'}</p>}
+  {hidden.items===null?null:loading?<p className="media-picks-status" role="status"><RefreshCw className="spin" size={16}/> Empfehlungen und Verfügbarkeit werden geprüft …</p>:error?<p className="media-picks-status" role="alert">Die persönlichen Film- und Serienempfehlungen sind gerade nicht erreichbar.</p>:total>0?((total<3||unconfirmed)&&<p className="media-picks-status">Nur geprüfte, aktuell verfügbare Titel; fehlende Plätze werden nicht aufgefüllt.</p>):<p className="media-picks-status">{unconfirmed?'Aktuell konnte keine Empfehlung mit bestätigter Verfügbarkeit angezeigt werden.':'Noch keine inhaltlich geprüften, aktuell verfügbaren Titel mit belegtem IMDb ≥ 7,8.'}</p>}
   {kind==='streaming'&&(goodbyeLoading?<p className="media-picks-status" role="status">Neue RTL+-Folgen werden geprüft …</p>:!goodbyeFeedConfirmed(goodbyeFeed,now)?<p className="media-picks-status">Goodbye Deutschland: neue Folgen aktuell nicht sicher prüfbar.</p>:null)}
  </section>;
 }

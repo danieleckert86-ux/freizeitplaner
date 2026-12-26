@@ -26,7 +26,7 @@ export const housingBudgetMatches = `CASE p.category
 
 export function hiddenHousingQuery(){
   return {
-    query:`SELECT p.id::text,p.category,p.title,p.district,
+    query:`SELECT p.id::text,p.category,p.title,p.district,p.address,
       (p.status IN ('active','reserved','unverified') AND l.id IS NOT NULL AND COALESCE((${housingBudgetMatches}),false))
         AS eligible FROM properties p
       LEFT JOIN LATERAL ${housingCurrentListing}

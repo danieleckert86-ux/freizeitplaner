@@ -77,7 +77,7 @@ async function candidates(test = false) {
   // Match the dashboard's A/B/C visibility; apply the batch cap after filtering.
   // The upstream playbook admits plausible outdoor-space candidates even if rights/area are open.
   return (await db(query, test ? [] : [cutoff])).filter(row => {
-    const location = housingLocation(row.district);
+    const location = housingLocation(row.district,row.address);
     return (location === 'A' || location === 'B' || location === 'C') && !!url(row.url);
   }).slice(0,15);
 }

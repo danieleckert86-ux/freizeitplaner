@@ -30,7 +30,7 @@ export async function GET(request:Request){
    const rows:Record<string,unknown>[]=await databaseRequest(connection,query,params);
    const items:HiddenHousing[]=rows.map(row=>{
     const district=typeof row.district==='string'?row.district:null;
-    const location=housingLocation(district);
+    const location=housingLocation(district,row.address);
     return {id:String(row.id),category:String(row.category),title:String(row.title),district,
       eligible:(row.eligible===true||row.eligible==='t')&&(location==='A'||location==='B'||location==='C')};
    });

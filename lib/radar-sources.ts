@@ -148,7 +148,7 @@ export function summarizeHousingProgress(sources:HousingSource[]){
 
 export function housingRuleState(revision:RuleRevision|null){
   if(!revision)return 'unknown';
-  return revision.version==='3.6'&&revision.updatedAt==='2026-12-12T09:30:26.209Z'?'current':'changed';
+  return revision.version==='3.16'&&revision.updatedAt==='2026-12-26T09:43:10.041Z'?'current':'changed';
 }
 
 export function summarizeRadarSources(sources:CoverageSource[]):CoverageTotals{

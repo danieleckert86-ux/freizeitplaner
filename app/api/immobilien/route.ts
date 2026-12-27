@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {housingLocation,visibleHousingListings} from '../../../lib/housing-location';
+import {visibleHousingLocation,visibleHousingListings} from '../../../lib/housing-location';
 import {housingBudgetMatches,housingCurrentListing,housingDisplayPrice,hiddenHousingQuery,housingActionQuery,parseHousingAction,type HiddenHousing} from '../../../lib/housing-visibility';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -30,9 +30,9 @@ export async function GET(request:Request){
    const rows:Record<string,unknown>[]=await databaseRequest(connection,query,params);
    const items:HiddenHousing[]=rows.map(row=>{
     const district=typeof row.district==='string'?row.district:null;
-    const location=housingLocation(district,row.address);
+    const location=visibleHousingLocation(row);
     return {id:String(row.id),category:String(row.category),title:String(row.title),district,
-      eligible:(row.eligible===true||row.eligible==='t')&&(location==='A'||location==='B'||location==='C')};
+      eligible:(row.eligible===true||row.eligible==='t')&&!!location};
    });
    return NextResponse.json({items},{headers:privateHeaders});
   }

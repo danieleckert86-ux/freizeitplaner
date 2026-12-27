@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {housingLocation,visibleHousingListings} from '../lib/housing-location.ts';
+import {housingLocation,visibleHousingLocation,visibleHousingListings} from '../lib/housing-location.ts';
 
 test('Wohnradar district names are normalized and classified in playbook 3.16 order',()=>{
  const examples = {
@@ -41,4 +41,18 @@ test('feed only contains A, B and C without altering listing status',()=>{
   {district:'Spickel',location:'C'},{district:'Spickel (stadtseitig)',location:'B'},
   {district:'Innenstadt',address:'Mozartstraße 2, 86150 Augsburg',location:'A'},
  ]);
+});
+
+test('explicitly assessed open locations are visible without inventing a ranking',()=>{
+ const candidate={status:'unverified',notes:'Lage noch offen: Teilviertel nicht veröffentlicht.'};
+ for(const district of ['Innenstadt','Göggingen','Jakobervorstadt','Hochfeld','Domviertel','Textilviertel','Augsburg']) {
+  assert.equal(visibleHousingLocation({...candidate,district}),'open',district);
+ }
+ for(const district of ['Oberhausen','Haunstetten','Lechhausen','Kriegshaber','Jakobervorstadt-Nord','Göggingen-Süd','Hochfeld-Süd','Neusäß']) {
+  assert.equal(visibleHousingLocation({...candidate,district}),undefined,district);
+ }
+ assert.equal(visibleHousingLocation({district:'Innenstadt',status:'unverified',notes:'Alte Notiz'}),undefined);
+ assert.equal(visibleHousingLocation({...candidate,district:'Innenstadt',status:'active'}),undefined);
+ assert.equal(visibleHousingLocation({...candidate,district:'Innenstadt',address:'Mozartstraße 2, 86150 Augsburg'}),'A');
+ assert.deepEqual(visibleHousingListings([{...candidate,district:'Göggingen'},{...candidate,district:'Oberhausen'}]),[{...candidate,district:'Göggingen',location:'open'}]);
 });

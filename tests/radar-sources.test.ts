@@ -30,12 +30,12 @@ test('Housing gap and skipped scheduled cadence are distinct',()=>{
 });
 
 test('Housing metadata never returns private text and exact revision guards public summary',()=>{
- const fixture={name:'A',status:'checked',rule_version:'3.16',rule_updated_at:'2026-12-26 09:43:10.041+00',instructions:'private'};
+ const fixture={name:'A',status:'checked',rule_version:'3.18',rule_updated_at:'2026-12-27 11:19:50.705+00',instructions:'private'};
  const data=projectHousingSources([fixture]);
- assert.deepEqual(data.ruleRevision,{version:'3.16',updatedAt:'2026-12-26T09:43:10.041Z'});
+ assert.deepEqual(data.ruleRevision,{version:'3.18',updatedAt:'2026-12-27T11:19:50.705Z'});
  assert.equal(JSON.stringify(data).includes('private'),false);
  assert.equal(housingRuleState(data.ruleRevision),'current');
- assert.equal(housingRuleState({...data.ruleRevision!,updatedAt:'2026-12-26T09:43:10.042Z'}),'changed');
+ assert.equal(housingRuleState({...data.ruleRevision!,updatedAt:'2026-12-27T11:19:50.706Z'}),'changed');
  assert.equal(housingRuleState({version:'3.6',updatedAt:'2026-12-12T09:30:26.209Z'}),'changed');
  assert.equal(housingRuleState(projectHousingSources([{...fixture,rule_version:'injected text'}]).ruleRevision),'unknown');
  assert.equal(housingRuleState(null),'unknown');

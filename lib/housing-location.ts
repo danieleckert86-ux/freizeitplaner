@@ -1,11 +1,12 @@
-export type VisibleHousingLocation = 'A' | 'B' | 'C';
-export type HousingLocation = VisibleHousingLocation | 'edge' | 'excluded' | 'unknown';
+type RankedHousingLocation = 'A' | 'B' | 'C';
+export type VisibleHousingLocation = RankedHousingLocation | 'open';
+export type HousingLocation = RankedHousingLocation | 'edge' | 'excluded' | 'unknown';
 
 function normalize(value: string) {
   return value.normalize('NFKC').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
 }
 
-function explicitStreet(s: string): VisibleHousingLocation | undefined {
+function explicitStreet(s: string): RankedHousingLocation | undefined {
   if (/\b(?:lessing|mozart|beethoven|frohsinn|voelk)(?:strasse|str)\b|\b(?:baeckergasse|kirchgasse|pfaffengaesschen)\b/.test(s)) return 'A';
   if (/\b(?:schertlin|gesundbrunnen|burgfrieden)(?:strasse|str)\b|\b(?:klinkerberg|von paris (?:strasse|str))\b/.test(s)) return 'B';
 }
@@ -49,9 +50,22 @@ export function housingLocation(district: unknown, address?: unknown): HousingLo
   return 'unknown';
 }
 
-export function visibleHousingListings<T extends {district?:unknown;address?:unknown}>(rows: T[]) {
+type HousingCandidate = {district?:unknown;address?:unknown;status?:unknown;notes?:unknown};
+// An open location is admitted only after the radar explicitly assessed the
+// listing against the remaining criteria. Historic unknowns are not resurrected.
+export function visibleHousingLocation(row: HousingCandidate): VisibleHousingLocation | undefined {
+  const location = housingLocation(row.district,row.address);
+  if (location === 'A' || location === 'B' || location === 'C') return location;
+  if (location !== 'unknown' || row.status !== 'unverified' ||
+      typeof row.notes !== 'string' || !/\bLage noch offen\b/i.test(row.notes)) return;
+  const district = typeof row.district === 'string' ? normalize(row.district) : '';
+  if (/\b(?:goeggingen sued|suedliches goeggingen|hochfeld sued|suedliches hochfeld|domviertel west|westliches domviertel|neusaess|stadtbergen|koenigsbrunn|gersthofen|friedberg|diedorf)\b/.test(district)) return;
+  return 'open';
+}
+
+export function visibleHousingListings<T extends HousingCandidate>(rows: T[]) {
   return rows.flatMap(row => {
-    const location = housingLocation(row.district,row.address);
-    return location === 'A' || location === 'B' || location === 'C' ? [{...row,location}] : [];
+    const location = visibleHousingLocation(row);
+    return location ? [{...row,location}] : [];
   });
 }

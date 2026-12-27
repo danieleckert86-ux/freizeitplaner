@@ -607,3 +607,33 @@ main :is(input[type="checkbox"],input[type="range"]){accent-color:var(--control-
 .hidden-finds-panel summary {min-height:44px;display:list-item;padding:12px 0;cursor:pointer;color:#304c3e;font-weight:600;}
 .personal-event-card .event-card-footer {flex-wrap:wrap;gap:8px;}
 .film-bookmark-footer {flex-wrap:wrap;}
+
+/* Destination-first city walks – live opening status and approximate distances. */
+.walk-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:22px 0 0}
+.walk-intro h3{margin:5px 0 4px;font-size:clamp(1.3rem,3vw,1.65rem);line-height:1.2}
+.walk-intro p{font-size:.86rem;color:#6b7966;line-height:1.5;margin:6px 0}
+.walk-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #ccd6c8;border-radius:10px;background:#fffefa;color:#304c3e;font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer}
+.walk-refresh:disabled{opacity:.68}
+.walk-grid{margin-top:14px}
+.walk-card .event-copy{padding:1.1rem;gap:.45rem}
+.walk-card h3{margin:0;font-size:1.33rem;line-height:1.2}
+.walk-status{display:grid;gap:5px;padding:12px;border-radius:10px;background:#fcf1d9;border:1px solid #ebd7ac;color:#67491f;min-height:110px}
+.walk-status.open{background:#e8f1e8;border-color:#c8dec9;color:#28543b}
+.walk-status.closed{background:#fbe9e7;border-color:#e6b9b5;color:#8a2925}
+.walk-status strong{font-size:.88rem}.walk-status span,.walk-status small{font-size:.8rem;line-height:1.45}
+.walk-measure{display:grid;grid-template-columns:1fr 1fr;border:1px solid #dfe5da;border-radius:10px;overflow:hidden;margin:5px 0}
+.walk-measure>div{display:grid;gap:4px;padding:10px;min-width:0}
+.walk-measure>div+div{border-left:1px solid #dfe5da}
+.walk-measure span{display:flex;align-items:center;gap:4px;font-size:.74rem;line-height:1.2;color:#657560}
+.walk-measure strong{font-size:1.15rem;white-space:nowrap;color:#304c3e}
+.walk-measure small,.walk-card .tour-start,.walk-note{font-size:.78rem;color:#657560;line-height:1.5}
+.walk-card .tour-open{margin-top:auto;min-height:44px}
+.walk-source{display:flex;flex-direction:column;gap:4px;margin:4px 0 0;font-size:.73rem;line-height:1.4;color:#657560}
+@media(max-width:760px){.walk-grid{grid-template-columns:1fr!important}.walk-intro{flex-wrap:wrap}.walk-status{min-height:0}}
+.walk-card details.walk-source{margin:0;padding:2px 0;font-size:.73rem}
+.walk-source summary{cursor:pointer;line-height:1.55;padding:5px 0;color:#52684f}
+.walk-source summary small{font-size:.72rem;color:#657560}
+.walk-source a{display:block;margin:4px 0}
+.walk-source .tour-start,.walk-source .walk-note{margin:7px 0}
+.walk-card .event-copy{gap:.35rem}
+.walk-card .tour-open{margin-top:4px}

@@ -9,15 +9,15 @@ export const walkDestinations=[
 export type WalkId=typeof walkDestinations[number]['id'];
 export type WalkState='open'|'closed'|'unknown';
 export type HoursInterval={day:number;from:number;to:number}; // JS day Sunday=0, minutes after Berlin midnight
-export type WalkReport={id:WalkId;checkedAt:string|null;fresh:boolean;kind:'operator-status'|'operator-hours'|'directory';intervals?:HoursInterval[];indicator?:'open'|'closed';closure?:{start:string;end:string;label:string};specialDays?:{date:string;intervals:{from:number;to:number}[];label?:string}[];seasonEnd?:string;seasonStart?:string;weatherDependent?:boolean;hoursText:string;note?:string;};
-export type WalkOverview={checkedAt:string;items:WalkReport[]};
+export type WalkReport<Id extends string=WalkId>={id:Id;checkedAt:string|null;fresh:boolean;kind:'operator-status'|'operator-hours'|'directory';intervals?:HoursInterval[];indicator?:'open'|'closed';closure?:{start:string;end:string;label:string};specialDays?:{date:string;intervals:{from:number;to:number}[];label?:string}[];seasonEnd?:string;seasonStart?:string;weatherDependent?:boolean;hoursText:string;note?:string;};
+export type WalkOverview<Id extends string=WalkId>={checkedAt:string;items:WalkReport<Id>[]};
 export function berlinClock(at:Date){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(at);
  const get=(type:string)=>parts.find(p=>p.type===type)?.value||'';
  return {date:get('year')+'-'+get('month')+'-'+get('day'),month:Number(get('month')),day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday')),minutes:Number(get('hour'))*60+Number(get('minute'))};
 }
 export function hhmm(n:number){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;}
-export function walkView(report:WalkReport|undefined,at:Date,walkMinutes:number){
+export function walkView(report:WalkReport<string>|undefined,at:Date,walkMinutes:number){
  const current=berlinClock(at),arrival=berlinClock(new Date(at.getTime()+walkMinutes*60000));
  const unknown={state:'unknown' as WalkState,label:'Öffnung unklar',hours:'Heute nicht verifiziert',arrival:'Vor dem Losgehen Quelle prüfen.'};
  if(!report)return unknown;

@@ -7,7 +7,7 @@ export const walkDestinations=[
  {id:'jaegerhaus',name:'Jägerhaus Siebenbrunn',area:'Siebentischwald · Siebenbrunn',address:'Siebenbrunner Straße 16, Augsburg',km:6,minutes:90,site:'https://jaegerhaus-siebenbrunn.de/',sourceName:'Jägerhaus · Betreiber',sourceUrl:'https://jaegerhaus-siebenbrunn.de/'}
 ] as const;
 export type WalkId=typeof walkDestinations[number]['id'];
-export type WalkState='open'|'closed'|'unknown';
+export type WalkState='open'|'closed'|'later'|'unknown';
 export type HoursInterval={day:number;from:number;to:number}; // JS day Sunday=0, minutes after Berlin midnight
 export type WalkReport<Id extends string=WalkId>={id:Id;checkedAt:string|null;fresh:boolean;kind:'operator-status'|'operator-hours'|'directory';intervals?:HoursInterval[];indicator?:'open'|'closed';closure?:{start:string;end:string;label:string};specialDays?:{date:string;intervals:{from:number;to:number}[];label?:string}[];seasonEnd?:string;seasonStart?:string;weatherDependent?:boolean;hoursText:string;note?:string;};
 export type WalkOverview<Id extends string=WalkId>={checkedAt:string;items:WalkReport<Id>[]};
@@ -39,20 +39,26 @@ export function walkView(report:WalkReport<string>|undefined,at:Date,walkMinutes
   return {state:'closed' as WalkState,label:report.id==='jaegerhaus'?'Geschlossen · Betriebsurlaub':'Geschlossen · Winterurlaub',hours:report.closure!.label,arrival:'Heute keine Einkehr.'};
  if(!report.fresh)return {...unknown,hours:hours+' · zuletzt gemeldet'};
  if(report.kind==='operator-status'){
-  if(report.indicator==='closed')return {state:'closed' as WalkState,label:'Geschlossen laut Betreiber',hours,arrival:'Öffnung später erneut prüfen.'};
+  if(report.indicator==='closed')return {state:'unknown' as WalkState,label:'Aktuell geschlossen · Tagesöffnung unklar',hours,arrival:'Öffnung später erneut prüfen.'};
   if(report.indicator==='open')return {state:'open' as WalkState,label:'Geöffnet laut Betreiber',hours,arrival:'Schließzeit nicht bestätigt; vor dem Losgehen prüfen.'};
   return {...unknown,hours};
  }
- if(!report.intervals?.length)return {...unknown,hours};
+ if(!report.intervals?.length&&!special)return {...unknown,hours};
  const nowInterval=intervals.find(i=>current.minutes>=i.from&&current.minutes<i.to);
  const arrivalInterval=!holiday(arrival.date)&&!seasonClosed(arrival.date)?daily(arrival).find(i=>arrival.minutes>=i.from&&arrival.minutes<i.to):undefined;
  const summer=report.id==='kulperhuette'&&current.month>=4&&current.month<=10;
- if(report.weatherDependent)return {state:nowInterval?'unknown' as WalkState:'closed' as WalkState,label:nowInterval?'Öffnung wetterabhängig':'Laut Öffnungszeiten geschlossen',hours,arrival:arrivalInterval?'Bei Ankunft laut Plan offen; Wetter beachten.':'Bei Ankunft regulär geschlossen.'};
- if(report.kind==='directory'){
-  return {state:'unknown' as WalkState,label:nowInterval?'Laut Verzeichnis geöffnet':'Laut Verzeichnis geschlossen',hours,arrival:arrivalInterval?'Bei Ankunft laut Verzeichnis offen; wetterabhängig.':'Bei Ankunft außerhalb der gelisteten Zeiten.'};
+ const nextOpening=intervals.filter(i=>i.from>current.minutes).sort((a,b)=>a.from-b.from)[0];
+ const arrivalText=arrivalInterval?'Bei Ankunft voraussichtlich geöffnet.':daily(arrival).some(i=>i.from>arrival.minutes)&&!holiday(arrival.date)&&!seasonClosed(arrival.date)?'Bei Ankunft noch geschlossen.':'Bei Ankunft regulär geschlossen.';
+ // A later opening is not a closed day, even during a split shift.
+ if(!nowInterval&&nextOpening){
+  const qualifier=report.kind==='directory'?' · laut Verzeichnis':report.weatherDependent?' · wetterabhängig':'';
+  return {state:'later' as WalkState,label:`Öffnet heute um ${hhmm(nextOpening.from)} Uhr${qualifier}`,hours,arrival:report.kind==='directory'||report.weatherDependent?arrivalInterval?'Bei Ankunft laut Plan offen; Wetter beachten.':arrivalText:arrivalText};
  }
- if(nowInterval)return {state:'open' as WalkState,label:'Laut Öffnungszeiten geöffnet',hours:hours+(summer?' · mindestens':''),
+ if(report.weatherDependent&&nowInterval)return {state:'unknown' as WalkState,label:'Öffnung wetterabhängig',hours,arrival:arrivalInterval?'Bei Ankunft laut Plan offen; Wetter beachten.':'Bei Ankunft regulär geschlossen.'};
+ if(report.kind==='directory'&&nowInterval)return {state:'unknown' as WalkState,label:'Laut Verzeichnis geöffnet · nicht bestätigt',hours,arrival:arrivalInterval?'Bei Ankunft laut Verzeichnis offen; wetterabhängig.':'Bei Ankunft außerhalb der gelisteten Zeiten.'};
+ if(nowInterval)return {state:'open' as WalkState,label:'Jetzt geöffnet · laut Öffnungszeiten',hours:hours+(summer?' · mindestens':''),
   arrival:arrivalInterval?(arrivalInterval.to-arrival.minutes<30?'Reguläre Schließzeit kurz nach Ankunft.':'Bei Ankunft voraussichtlich geöffnet.'):summer&&arrival.date===current.date&&arrival.minutes>=1080?'Bei Ankunft wetterabhängig.':'Bei Ankunft regulär geschlossen.'};
  if(summer&&current.minutes>=18*60&&current.minutes<24*60)return {...unknown,hours:hours+' · bei gutem Wetter länger',arrival:'Ab 18 Uhr wetterabhängig.'};
- return {state:'closed' as WalkState,label:'Laut Öffnungszeiten geschlossen',hours,arrival:arrivalInterval?'Bei Ankunft voraussichtlich geöffnet.':'Bei Ankunft regulär geschlossen.'};
+ if(report.kind==='directory')return {state:'closed' as WalkState,label:intervals.length?'Heute bereits geschlossen · laut Verzeichnis':'Heute geschlossen · laut Verzeichnis',hours,arrival:arrivalInterval?'Bei Ankunft laut Verzeichnis offen; wetterabhängig.':'Bei Ankunft außerhalb der gelisteten Zeiten.'};
+ return {state:'closed' as WalkState,label:intervals.length?'Heute bereits geschlossen':'Heute geschlossen',hours,arrival:arrivalText};
 }

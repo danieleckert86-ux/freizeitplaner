@@ -617,7 +617,8 @@ main :is(input[type="checkbox"],input[type="range"]){accent-color:var(--control-
 .walk-grid{margin-top:14px}
 .walk-card .event-copy{padding:1.1rem;gap:.45rem}
 .walk-card h3{margin:0;font-size:1.33rem;line-height:1.2}
-.walk-status{display:grid;gap:5px;padding:12px;border-radius:10px;background:#fcf1d9;border:1px solid #ebd7ac;color:#67491f;min-height:110px}
+.walk-status{display:grid;gap:5px;padding:12px;border-radius:10px;background:#f0f1f0;border:1px solid #d5dad5;color:#46524a;min-height:110px}
+.walk-status.later{background:#f0f1f0;border-color:#d5dad5;color:#46524a}
 .walk-status.open{background:#e8f1e8;border-color:#c8dec9;color:#28543b}
 .walk-status.closed{background:#fbe9e7;border-color:#e6b9b5;color:#8a2925}
 .walk-status strong{font-size:.88rem}.walk-status span,.walk-status small{font-size:.8rem;line-height:1.45}

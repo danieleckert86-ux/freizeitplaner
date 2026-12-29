@@ -1,4 +1,4 @@
-import {berlinClock,walkView,type WalkReport,type WalkOverview} from './walk-destinations.ts';
+import {berlinClock,hhmm,walkView,type WalkReport,type WalkOverview} from './walk-destinations.ts';
 // Routed distances: public OSM bicycle routing, 27 Dec 2026, from central Ulrichsviertel.
 // Use a moderate 15 km/h (rounded up to five minutes), not the router's optimistic speed.
 // No exact residential address or coordinates are stored. Outbound route only; return is an estimate.
@@ -35,7 +35,8 @@ export function bikeView(report:BikeReport|undefined,at:Date,minutes:number){
  if(report.outdoorFrom!==undefined&&now.month>=4&&now.month<=10&&!report.specialDays?.some(s=>s.date===now.date)){
   const openPossible=now.minutes>=report.outdoorFrom&&result.state!=='open';
   const arrivalPossible=arrival.month>=4&&arrival.month<=10&&arrival.minutes>=report.outdoorFrom;
-  if(openPossible)return {state:'unknown' as const,label:'Biergarten wetterabhängig',hours:'Im Sommer ab '+Math.floor(report.outdoorFrom/60)+' Uhr · Restaurant separat',arrival:'Biergarten vor der Abfahrt prüfen.'};
+  if(openPossible)return {state:'unknown' as const,label:'Biergarten wetterabhängig',hours:'Im Sommer ab '+hhmm(report.outdoorFrom)+' Uhr · Restaurant separat',arrival:'Biergarten vor der Abfahrt prüfen.'};
+  if(now.minutes<report.outdoorFrom&&result.state==='closed')return {state:'later' as const,label:'Öffnet heute ggf. um '+hhmm(report.outdoorFrom)+' Uhr · wetterabhängig',hours:'Biergarten ab '+hhmm(report.outdoorFrom)+' Uhr · Restaurant separat',arrival:arrivalPossible?'Biergarten bei Ankunft eventuell geöffnet; Wetter prüfen.':'Bei Ankunft noch geschlossen.'};
   if(arrivalPossible&&result.arrival.includes('geschlossen'))return {...result,arrival:'Biergarten bei Ankunft eventuell geöffnet; Wetter prüfen.'};
  }
  if(holiday(arrival)&&!closure(arrival)&&report.kind!=='operator-status')return {...result,arrival:'Sonderzeiten bei Ankunft nicht bestätigt.'};

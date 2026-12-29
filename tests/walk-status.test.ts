@@ -28,7 +28,7 @@ const black=fresh(parseSchwarzeKiste('<title>Schwarze Kiste</title><p>Oberlände
 test('directory hours remain uncertain even inside interval',()=>{
  assert.equal(walkView(black,new Date('2026-12-27T12:00Z'),65).state,'unknown');
  assert.match(walkView(black,new Date('2026-12-27T12:00Z'),65).label,/Laut Verzeichnis geöffnet/);
- assert.match(walkView(black,new Date('2026-12-27T18:00Z'),65).label,/Laut Verzeichnis geschlossen/);
+ assert.match(walkView(black,new Date('2026-12-27T18:00Z'),65).label,/Heute bereits geschlossen · laut Verzeichnis/);
  assert.throws(()=>parseSchwarzeKiste('<title>Schwarze Kiste</title><p>Haunstetter Straße</p><table>'+table+'</table>'));
 });
 test('the six destination cards ordered by walking distance',()=>assert.deepEqual(walkDestinations.map(d=>d.id),['kahnfahrt','flosslaende','parkhaeusl','kulperhuette','schwarze-kiste','jaegerhaus']));

@@ -37,7 +37,7 @@ test('Sommerkeller operator ampels and seasonal break; conflicting markers fail 
 });
 test('Wellenburg separate restaurant windows, outdoor weather and closure',()=>{
  const r=fresh(parseWellenburg('<p>Unsere Öffnungszeiten Montag geschlossen Dienstag geschlossen Mittwoch 17:30–22:00 Donnerstag 17:30–22:00 Freitag 17:30–22:00 Samstag 11:30–14:00 17:30–22:00 Sonntag 11:30–14:00 17:30–22:00 Online bestellen</p>','<p>24.12.2026: geschlossen 31.12.2026: Silvestermenü ausgebucht 01.01.2027: Neujahr geschlossen Nutzen Sie</p>','<p>in den Sommermonaten bei geeigneter Witterung täglich ab 11:00 Uhr geöffnet</p>'));
- assert.equal(bikeView(r,new Date('2026-12-27T13:30Z'),55).state,'closed');
+ assert.equal(bikeView(r,new Date('2026-12-27T13:30Z'),55).state,'later');
  assert.equal(bikeView(r,new Date('2027-06-15T11:00Z'),55).state,'unknown');
  assert.equal(bikeView(r,new Date('2026-12-31T16:30Z'),55).state,'closed');
 });

@@ -1,7 +1,7 @@
 import type {WatchlistEntry} from './media-watchlist.ts';
 import type {CatalogResult} from './watchlist-catalog.ts';
 
-export const myServices={netflix:'Netflix',magenta:'MagentaTV',disney:'Disney+'} as const;
+export const myServices={netflix:'Netflix',magenta:'MagentaTV',disney:'Disney+',prime:'Prime Video'} as const;
 export type MyService=keyof typeof myServices;
 export type ServiceAvailability={service:MyService;status:'subscription'|'purchase'|'unavailable';url?:string};
 export type CatalogOffer={monetizationType?:string;standardWebURL?:string;package?:{shortName?:string;clearName?:string}};
@@ -14,7 +14,7 @@ export function summarizeOffers(offers:CatalogOffer[]):ServiceAvailability[]{
  return (Object.keys(myServices) as MyService[]).map(service=>{
   const matches=offers.filter(offer=>{
    const code=offer.package?.shortName;
-   return service==='netflix'?code==='nfx'||code==='nfa':service==='disney'?code==='dnp':code==='mag'||code==='etv';
+   return service==='netflix'?code==='nfx'||code==='nfa':service==='disney'?code==='dnp':service==='prime'?code==='amp'||(code==='amz'&&(offer.monetizationType==='BUY'||offer.monetizationType==='RENT')):code==='mag'||code==='etv';
   });
   const subscription=matches.find(offer=>offer.monetizationType==='FLATRATE');
   const purchase=matches.find(offer=>offer.monetizationType==='BUY'||offer.monetizationType==='RENT');

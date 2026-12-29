@@ -5,7 +5,7 @@ export type {StreamingTrailer} from './tmdb-trailer.ts';
 
 // Provider, IMDb identity and season are part of the key. Old JustWatch matches are never reused.
 export function trailerCacheKey(title:Pick<StreamingTitle,'id'|'imdbId'|'type'|'season'|'provider'>){
- return `streaming:trailer:tmdb:v1:${title.provider==='disney'?'disney:':''}${title.id}:${title.imdbId||'none'}:${title.type}:s${title.season??'none'}`;
+ return `streaming:trailer:tmdb:v1:${title.provider&&title.provider!=='netflix'?title.provider+':':''}${title.id}:${title.imdbId||'none'}:${title.type}:s${title.season??'none'}`;
 }
 const memory=new Map<string,StreamingTrailer>(),inflight=new Map<string,Promise<StreamingTrailer>>();let pauseUntil=0;
 export async function getStreamingTrailer(title:StreamingTitle):Promise<StreamingTrailer>{

@@ -58,7 +58,7 @@ export default function MediaWatchlistSection({watchlist,refreshVersion,openCine
   <div className="cinema-filters"><select value={filter} onChange={event=>setFilter(event.target.value as AvailabilityFilter)} aria-label="Gemerkte Titel nach Verfügbarkeit filtern">
    <option value="available">Aktuell verfügbar</option><option value="all">Alle Titel</option><option value="unavailable">Nicht verfügbar ({unavailable})</option>
   </select></div>
-  <p className="cinema-note" role="status">Ab Erscheinungsjahr 2006 · Verfügbarkeit bei Netflix, MagentaTV, Disney+ oder im Kino{pending>0?` · ${pending} Titel werden geprüft …`:''}{filter==='available'&&unavailable>0?` · ${unavailable} nicht verfügbare Titel ausgeblendet`:''}</p>
+  <p className="cinema-note" role="status">Ab Erscheinungsjahr 2006 · Verfügbarkeit bei Netflix, MagentaTV, Disney+, Prime Video oder im Kino{pending>0?` · ${pending} Titel werden geprüft …`:''}{filter==='available'&&unavailable>0?` · ${unavailable} nicht verfügbare Titel ausgeblendet`:''}</p>
   {hasCinema&&programs===null&&<p className="cinema-note" role="status">Kinoprogramm wird geprüft …</p>}
   {hasCinema&&availability&&!availability.complete&&<p className="cinema-note" role="status">Kinoprogramm teilweise nicht verfügbar. Gemerkte Titel bleiben erhalten.</p>}
   {watchlist.ready&&entries.length===0&&<p className="empty">{watchlist.entries.length?'Keine gemerkten Titel für diesen Filter.':'Noch keine gemerkten Titel.'}</p>}

@@ -1,12 +1,13 @@
+import {primeVideoUrl} from './prime-video-url.ts';
 import type {AnimeCheck} from './media-tags.ts';
 import {sourceCache} from './source-cache.ts';
 import {html,parseMoviepilot,sameMovie} from './cinema.ts';
 import {readImdbRating} from './imdb-rating.ts';
 import {newestStreamingFirst} from './streaming-display.ts';
 export const NETFLIX_SOURCE='https://www.justwatch.com/de/Anbieter/netflix/Neu';
-export type StreamingProvider='netflix'|'disney';
-export const STREAMING_PROVIDERS={netflix:{label:'Netflix',code:'nfx',source:NETFLIX_SOURCE},disney:{label:'Disney+',code:'dnp',source:'https://www.justwatch.com/de/Anbieter/disney-plus/Neu'}} as const;
-export function streamingProvider(value:string|null):StreamingProvider|undefined{return value===null||value==='netflix'?'netflix':value==='disney'?'disney':undefined;}
+export type StreamingProvider='netflix'|'disney'|'prime';
+export const STREAMING_PROVIDERS={netflix:{label:'Netflix',code:'nfx',source:NETFLIX_SOURCE},disney:{label:'Disney+',code:'dnp',source:'https://www.justwatch.com/de/Anbieter/disney-plus/Neu'},prime:{label:'Prime Video',code:'amp',source:'https://www.justwatch.com/de/Anbieter/amazon-prime-video/Neu'}} as const;
+export function streamingProvider(value:string|null):StreamingProvider|undefined{return value===null||value==='netflix'?'netflix':value==='disney'||value==='prime'?value:undefined;}
 export type StreamingTitle={id:string;title:string;type:'movie'|'series';isAnime?:boolean;animeCheck?:AnimeCheck;year?:number;productionCountries?:string[];poster?:string;url:string;netflixUrl?:string;watchUrl?:string;provider?:StreamingProvider;addedAt:string;season?:number;newEpisodes?:number;imdbId?:string;rating?:number;votes?:number;ratingSource?:'IMDb'|'Moviepilot';ratingUrl?:string;ratingCheckedAt?:string};
 export type StreamingDay={date:string;titles:StreamingTitle[];total:number|null;received:number;status:'ok'|'partial'|'stale'|'error';checkedAt:string|null;attemptedAt:string;error?:string;retryAt?:string;fetchVersion?:number};
 export type StreamingOverview={provider?:StreamingProvider;from:string;to:string;sourceUrl:string;titles:StreamingTitle[];days:StreamingDay[];status:'ok'|'partial'|'error';checkedAt:string|null;attemptedAt:string;total:number;received:number};
@@ -27,7 +28,7 @@ export function netflixDates(now=new Date()){const today=new Intl.DateTimeFormat
 export function parseNetflixDay(connection:Connection,date:string,checkedAt:string,provider:StreamingProvider='netflix'):StreamingTitle[]{
  if(!Array.isArray(connection.edges)||!Number.isInteger(connection.totalCount)||connection.totalCount! < 0||typeof connection.pageInfo?.hasNextPage!=='boolean')throw Error('JustWatch-Datenformat nicht auswertbar.');
  return connection.edges.map((edge):StreamingTitle|undefined=>{const n=edge.node,o=edge.newOffer,series=n?.__typename==='Season';const c=series?n?.show?.content:n?.content;
- const id=series?n?.show?.id:n?.id,url=safeUrl(c?.fullPath,'https://www.justwatch.com',/^\/de\/(Film|Serie)\//),watchUrl=provider==='netflix'?safeUrl(o?.standardWebURL,'https://www.netflix.com',/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:title|watch)\/\d+\/?$/):safeUrl(o?.standardWebURL,'https://www.disneyplus.com',/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:browse|video|movies|series)\//);
+ const id=series?n?.show?.id:n?.id,url=safeUrl(c?.fullPath,'https://www.justwatch.com',/^\/de\/(Film|Serie)\//),watchUrl=provider==='prime'?primeVideoUrl(o?.standardWebURL):provider==='netflix'?safeUrl(o?.standardWebURL,'https://www.netflix.com',/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:title|watch)\/\d+\/?$/):safeUrl(o?.standardWebURL,'https://www.disneyplus.com',/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:browse|video|movies|series)\//);
  if(!['Movie','Season'].includes(n?.__typename||'')||!id||!/^t[ms]\d+$/.test(id)||!c?.title||!url||!watchUrl||o?.country!=='DE'||o.package?.shortName!==STREAMING_PROVIDERS[provider].code||o.dateCreated!==date)return undefined;
  const imdbId=/^tt\d+$/.test(c.externalIds?.imdbId||'')?c.externalIds!.imdbId:undefined,score=c.scoring?.imdbScore,votes=c.scoring?.imdbVotes;
  const rating=typeof score==='number'&&score>0&&score<=10&&typeof votes==='number'&&votes>0?score:undefined;
@@ -40,7 +41,7 @@ async function write(key:string,value:unknown){memory.set(key,value);if(memory.s
 async function once<T>(key:string,work:()=>Promise<T>):Promise<T>{if(running.has(key))return running.get(key) as Promise<T>;const p=work();running.set(key,p);try{return await p;}finally{running.delete(key);}}
 type Dependencies={provider?:StreamingProvider;now?:Date;request?:(query:string)=>Promise<GraphResponse>;read?:(key:string)=>Promise<StreamingDay|undefined>;write?:(key:string,value:StreamingDay)=>Promise<void>};
 export async function collectNetflixWeek(deps:Dependencies={}):Promise<StreamingOverview>{
- const provider=deps.provider||'netflix',dayKey=(date:string)=>provider==='netflix'?'day:country-v2:'+date:'day:disney-country-v1:'+date;
+ const provider=deps.provider||'netflix',dayKey=(date:string)=>provider==='netflix'?'day:country-v2:'+date:'day:'+provider+'-country-v1:'+date;
  const now=deps.now||new Date(),dates=netflixDates(now),stamp=now.toISOString(),get=deps.read||((key:string)=>read<StreamingDay>(key)),put=deps.write||write,request=deps.request||requestGraph;
  const previous=await Promise.all(dates.map(d=>get(dayKey(d))));const days:Array<StreamingDay|undefined>=[...previous];
  const pending=dates.map((date,i)=>({date,i})).filter(({i})=>{

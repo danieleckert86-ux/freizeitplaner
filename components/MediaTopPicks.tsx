@@ -15,7 +15,7 @@ import {newestGoodbyeEpisode,goodbyeFeedConfirmed} from '../lib/goodbye-top-pick
 async function read<T>(path:string,signal:AbortSignal):Promise<T|null>{
  try{const response=await fetch(path,{signal,cache:'no-store'});if(!response.ok)return null;return await response.json() as T;}catch{return null;}
 }
-const providerLabel={netflix:'Netflix',disney:'Disney+'};
+const providerLabel={netflix:'Netflix',disney:'Disney+',prime:'Prime Video'};
 const dateLabel=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',timeZone:'Europe/Berlin'});
 const scoreLabel=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 function PickCard({item,watchlist,now,rank}:{item:VerifiedMediaPick;watchlist:MediaWatchlist;now:Date;rank:number}){
@@ -91,7 +91,7 @@ export default function MediaTopPicks({kind,refreshVersion,watchlist}:{kind:Medi
  const visible=items.filter(item=>hidden.visible(item.pick.kind,item.pick.media_id)&&item.pick.valid_until>=localDay(now)&&!watchedPick(item.pick,watchlist.entries)&&(kind==='streaming'||!!item.pick.play_date&&!!item.shows&&upcomingShows(item.shows,item.pick.play_date,now).length>0)).slice(0,goodbye?2:3);
  const total=visible.length+(goodbye?1:0);
  return <section className="media-picks" aria-labelledby={'top-picks-'+kind}>
-  <div className="media-picks-heading"><div><span className="eyebrow">Persönlich recherchiert</span><h3 id={'top-picks-'+kind}>Top 3 für dich</h3><p>{kind==='cinema'?'Kino in Augsburg · aktuelle Vorstellungen, unabhängig von deiner Listen-Auswahl':'Netflix & Disney+ · Filme und Serien'} · IMDb ab 7,8{kind==='streaming'?' · neue Goodbye-Deutschland-Folge hat Vorrang (RTL+)':''}</p></div><Star size={26} aria-hidden="true"/></div>
+  <div className="media-picks-heading"><div><span className="eyebrow">Persönlich recherchiert</span><h3 id={'top-picks-'+kind}>Top 3 für dich</h3><p>{kind==='cinema'?'Kino in Augsburg · aktuelle Vorstellungen, unabhängig von deiner Listen-Auswahl':'Netflix, Disney+ & Prime Video · Filme und Serien'} · IMDb ab 7,8{kind==='streaming'?' · neue Goodbye-Deutschland-Folge hat Vorrang (RTL+)':''}</p></div><Star size={26} aria-hidden="true"/></div>
   {total>0&&<div className="media-picks-grid">{goodbye&&<GoodbyePickCard episode={goodbye}/>}{
    visible.map((item,index)=><PickCard key={item.pick.kind+item.pick.position+item.pick.media_id} item={item} watchlist={watchlist} now={now} rank={index+(goodbye?2:1)}/>)
   }</div>}

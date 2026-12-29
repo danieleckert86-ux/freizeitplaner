@@ -19,7 +19,7 @@ CREATE TABLE public.freizeitblick_media_picks (
  is_active boolean NOT NULL DEFAULT true,
  PRIMARY KEY(kind,position),
  CHECK((kind='cinema' AND media_id ~ '^[0-9]{1,14}$' AND provider IS NULL AND media_type='movie' AND play_date IS NOT NULL) OR
-       (kind='streaming' AND media_id ~ '^t[ms][0-9]{1,12}$' AND provider IN ('netflix','disney') AND play_date IS NULL))
+       (kind='streaming' AND media_id ~ '^t[ms][0-9]{1,12}$' AND provider IN ('netflix','disney','prime') AND play_date IS NULL))
 );
 REVOKE ALL ON public.freizeitblick_media_picks FROM PUBLIC, freizeitblick_reader;
 CREATE VIEW public.freizeitblick_media_picks_feed WITH (security_barrier=true) AS

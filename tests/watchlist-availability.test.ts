@@ -68,3 +68,12 @@ test('all nine recommendations survive persistence and do not duplicate an exist
  assert.equal(merged[0],existing);
  assert.equal(merged.filter(entry=>entry.id===existing.id).length,1);
 });
+test('Prime distinguishes subscription, purchase and unrelated add-on channels',()=>{
+ const included={package:{shortName:'amp'},monetizationType:'FLATRATE'};
+ const purchase={package:{shortName:'amz'},monetizationType:'RENT'};
+ const channel={package:{shortName:'atp'},monetizationType:'FLATRATE'};
+ const status=(offers:Parameters<typeof summarizeOffers>[0])=>summarizeOffers(offers).find(s=>s.service==='prime')?.status;
+ assert.equal(status([purchase,included]),'subscription');
+ assert.equal(status([purchase]),'purchase');
+ assert.equal(status([channel]),'unavailable');
+});

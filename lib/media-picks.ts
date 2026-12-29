@@ -1,3 +1,4 @@
+import {primeVideoUrl} from './prime-video-url.ts';
 import type {Program,Showtime} from './cinema.ts';
 import type {StreamingOverview,StreamingProvider} from './streaming.ts';
 import type {CatalogResult} from './watchlist-catalog.ts';
@@ -33,7 +34,7 @@ export function publicMediaPick(value:unknown):MediaPick|null{
  !bounded(reason,500)||(caveat!==null&&!bounded(caveat,300))||!bounded(review_label,100)||!timestamp(checked_at)||!date(valid_until))return null;
  if(kind==='cinema'){
   if(!/^\d{1,14}$/.test(media_id)||provider!==null||media_type!=='movie'||!date(play_date))return null;
- }else if(!/^t[ms]\d{1,12}$/.test(media_id)||(provider!=='netflix'&&provider!=='disney')||(media_type!=='movie'&&media_type!=='series')||
+ }else if(!/^t[ms]\d{1,12}$/.test(media_id)||(provider!=='netflix'&&provider!=='disney'&&provider!=='prime')||(media_type!=='movie'&&media_type!=='series')||
  (media_type==='movie'&&!media_id.startsWith('tm'))||(media_type==='series'&&!media_id.startsWith('ts'))||play_date!==null)return null;
  return {kind,position:Number(position),media_id,provider:provider as StreamingProvider|null,media_type:media_type as 'movie'|'series',title,year:Number(year),
   play_date:play_date as string|null,imdb_rating:score,imdb_url,reason,caveat:caveat as string|null,description_url,review_url,review_label,checked_at,valid_until};
@@ -66,6 +67,7 @@ export function verifyCinemaPick(pick:MediaPick,program:Program|null,now:Date):V
  return {pick,href,shows,rating:pick.imdb_rating,verifiedAt:program.checkedAt,...(poster?{poster}:{})};
 }
 function providerUrl(value:unknown,provider:StreamingProvider){
+ if(provider==='prime')return primeVideoUrl(value);
  const url=https(value);if(!url)return;
  const host=new URL(url).hostname;
  return host===(provider==='netflix'?'www.netflix.com':'www.disneyplus.com')?url:undefined;

@@ -14,7 +14,7 @@ export async function getWatchlistCatalog(target:string):Promise<CatalogResult>{
  if(!validCatalogTarget(target))throw Error('Ungültiger Titel.');
  if(running.has(target))return running.get(target)!;
  const task=(async()=>{
-  const key='watchlist-catalog:v2:'+target;
+  const key='watchlist-catalog:v3:'+target;
   let old=memory.get(target);
   if(!old)try{old=await sourceCache()?.get(key) as CatalogResult|undefined;}catch{}
   if(old&&Date.now()-Date.parse(old.attemptedAt)<(old.status==='ok'?ttl:300000))return old;

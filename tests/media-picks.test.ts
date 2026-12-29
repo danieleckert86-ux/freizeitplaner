@@ -63,3 +63,14 @@ test('Personal recommendations and regular programme are mutually exclusive view
  assert.match(cinema,/<DayPicker /);assert.match(swimming,/<DayPicker /);
  assert.match(streaming,/<GoodbyeSection /);
 });
+test('Prime pick requires confirmed subscription and a matching new-title entry',()=>{
+ const watchUrl='https://watch.amazon.de/detail?gti=amzn1.dv.gti.703af90d-c136-4eb5-9a94-d7acab4afa63';
+ const p=publicMediaPick({...stream,provider:'prime'})!;
+ assert.equal(p.provider,'prime');
+ const t:StreamingTitle={...title,provider:'prime',watchUrl};
+ const f:StreamingOverview={...feed,provider:'prime',titles:[t],days:[{...feed.days[0],titles:[t]}]};
+ const c:CatalogResult={...catalog,services:[{service:'prime',status:'subscription',url:watchUrl}]};
+ assert.equal(verifyStreamingPick(p,f,c,now)?.href,watchUrl);
+ assert.equal(verifyStreamingPick(p,f,{...c,services:[{service:'prime',status:'purchase',url:watchUrl}]},now),null);
+ assert.equal(verifyStreamingPick(p,feed,c,now),null);
+});

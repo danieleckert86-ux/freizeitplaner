@@ -5,7 +5,7 @@ export const WATCHLIST_KEY='freizeitblick:media-watchlist:v1';
 export type MediaRating={value:number;source:'IMDb'|'Moviepilot';url?:string;votes?:number};
 export type MediaTrailer={kind:'youtube';id:string;label?:string}|{kind:'mp4';url:string};
 export type WatchlistMetadata={rating?:MediaRating;trailer?:MediaTrailer;year?:number};
-export const providerNames={netflix:'Netflix',disney:'Disney+',magenta:'MagentaTV',other:'Weitere Dienste',rtl:'RTL+'} as const;
+export const providerNames={netflix:'Netflix',disney:'Disney+',prime:'Prime Video',magenta:'MagentaTV',other:'Weitere Dienste',rtl:'RTL+'} as const;
 type SavedTitle=WatchlistMetadata&{
  key:string;
  id:string;

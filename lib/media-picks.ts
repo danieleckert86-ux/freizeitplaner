@@ -24,13 +24,13 @@ function https(v:unknown):string|undefined{
 function imdb(v:unknown):string|undefined{
  const url=https(v);return url&&/^https:\/\/www\.imdb\.com\/title\/tt\d+\/?$/.test(url)?url.endsWith('/')?url:url+'/':undefined;
 }
-export function publicMediaPick(value:unknown):MediaPick|null{
+function parseMediaPick(value:unknown,maxPosition:number,minRating:number):MediaPick|null{
  if(!value||typeof value!=='object')return null;
  const v=value as Record<string,unknown>,{kind,position,media_id,provider,media_type,title,year,play_date,reason,caveat,review_label,checked_at,valid_until}=v;
  const score=(typeof v.imdb_rating==='number'||typeof v.imdb_rating==='string'&&/^\d{1,2}(?:\.\d)?$/.test(v.imdb_rating))?Number(v.imdb_rating):NaN;
  const imdb_url=imdb(v.imdb_url),description_url=https(v.description_url),review_url=https(v.review_url);
- if((kind!=='cinema'&&kind!=='streaming')||!integer(position,1,3)||!bounded(media_id,20)||!bounded(title,240)||
- !integer(year,2006,2100)||!Number.isFinite(score)||score<7.8||score>10||!imdb_url||!description_url||!review_url||description_url===review_url||
+ if((kind!=='cinema'&&kind!=='streaming')||!integer(position,1,maxPosition)||!bounded(media_id,20)||!bounded(title,240)||
+ !integer(year,2006,2100)||!Number.isFinite(score)||score<minRating||score>10||!imdb_url||!description_url||!review_url||description_url===review_url||
  !bounded(reason,500)||(caveat!==null&&!bounded(caveat,300))||!bounded(review_label,100)||!timestamp(checked_at)||!date(valid_until))return null;
  if(kind==='cinema'){
   if(!/^\d{1,14}$/.test(media_id)||provider!==null||media_type!=='movie'||!date(play_date))return null;
@@ -39,6 +39,7 @@ export function publicMediaPick(value:unknown):MediaPick|null{
  return {kind,position:Number(position),media_id,provider:provider as StreamingProvider|null,media_type:media_type as 'movie'|'series',title,year:Number(year),
   play_date:play_date as string|null,imdb_rating:score,imdb_url,reason,caveat:caveat as string|null,description_url,review_url,review_label,checked_at,valid_until};
 }
+export function publicMediaPick(value:unknown):MediaPick|null{return parseMediaPick(value,3,7.8);}
 export function publicMediaPicks(value:unknown,kind:MediaPickKind):MediaPick[]|null{
  if(!Array.isArray(value)||value.length>3)return null;
  const result:MediaPick[]=[],seen=new Set<number>(),ids=new Set<string>();
@@ -100,4 +101,40 @@ export function watchedPick(pick:MediaPick,entries:WatchlistEntry[]){
  // The current Merkliste has no watched field; don't infer "seen" from absence.
  // Honor an explicit marker if a future synced entry includes one.
  return entries.some(e=>{const marked=e as WatchlistEntry&{watched?:boolean;seen?:boolean;completed?:boolean};return (marked.watched===true||marked.seen===true||marked.completed===true)&&savedPick(pick,[e]);});
+}
+
+export const mediaMoods=['warmherzig','humorvoll','spannend','nachdenklich','inspirierend'] as const;
+export type MediaMood=typeof mediaMoods[number];
+export type SelectionPick=MediaPick&{mood:MediaMood;new_since:string|null};
+export type VerifiedSelectionPick=VerifiedMediaPick&{pick:SelectionPick};
+export function publicSelectionPicks(value:unknown,kind:MediaPickKind):SelectionPick[]|null{
+ if(!Array.isArray(value)||value.length>40)return null;
+ const result:SelectionPick[]=[],seen=new Set<string>();
+ for(const row of value){
+  const p=parseMediaPick(row,40,kind==='cinema'?7.8:7.3);
+  const mood=row?.mood,new_since=row?.new_since;
+  if(!p||p.kind!==kind||seen.has(p.media_id)||!mediaMoods.includes(mood)||(new_since!==null&&!date(new_since))||(kind==='cinema'&&new_since!==null))return null;
+  seen.add(p.media_id);result.push({...p,mood,new_since});
+ }
+ return result.sort((a,b)=>a.position-b.position||a.media_id.localeCompare(b.media_id));
+}
+export function pickImdbId(pick:MediaPick){return pick.imdb_url.match(/tt[0-9]+/)?.[0]??''}
+export function verifyCatalogPick(pick:SelectionPick,catalog:CatalogResult|null,now:Date):VerifiedSelectionPick|null{
+ if(pick.kind!=='streaming'||!pick.provider||pick.valid_until<localDay(now)||Date.parse(pick.checked_at)>now.getTime()+5*60000||!catalog||catalog.status!=='ok'||!timestamp(catalog.checkedAt)||catalog.id!==pick.media_id||catalog.type!==pick.media_type||!sameTitle(catalog.title,pick.title)||catalog.year!==pick.year||catalog.imdbId!==pickImdbId(pick)||!Array.isArray(catalog.services))return null;
+ const age=now.getTime()-Date.parse(catalog.checkedAt);
+ if(age<-5*60000||age>4*3600000+15*60000)return null;
+ const score=catalog.rating?.source==='IMDb'?catalog.rating.value:undefined;
+ if(typeof score!=='number'||!Number.isFinite(score)||score<7.3||score>10)return null;
+ const offers=catalog.services.filter(s=>['netflix','disney','prime'].includes(s.service)&&s.status==='subscription');
+ const offer=offers.find(s=>s.service===pick.provider)||offers[0];
+ if(!offer)return null;
+ const provider=offer.service as StreamingProvider,href=providerUrl(offer.url,provider);
+ if(!href)return null;
+ const poster=https(catalog.poster);
+ return {pick:{...pick,provider,new_since:provider===pick.provider?pick.new_since:null},href,rating:score,verifiedAt:catalog.checkedAt,...(poster?{poster}:{})};
+}
+export function newInSubscription(pick:SelectionPick,now:Date){
+ if(!pick.new_since)return false;
+ const today=localDay(now),diff=(Date.parse(today)-Date.parse(pick.new_since))/86400000;
+ return diff>=0&&diff<14;
 }

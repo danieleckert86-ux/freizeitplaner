@@ -638,3 +638,17 @@ main :is(input[type="checkbox"],input[type="range"]){accent-color:var(--control-
 .walk-source .tour-start,.walk-source .walk-note{margin:7px 0}
 .walk-card .event-copy{gap:.35rem}
 .walk-card .tour-open{margin-top:4px}
+
+.personal-media-filters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:end}
+.personal-media-filters label{display:grid;gap:5px;font-size:12px;color:#42634a;min-width:120px;flex:1}
+.personal-media-filters select,.personal-media-filters input{min-height:42px;width:100%;border:1px solid #cfdace;border-radius:8px;background:#fffefa;padding:9px;font:inherit;color:#263c32}
+.personal-media-search span{display:flex;align-items:center;gap:6px;color:#59715c}
+.personal-media-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.personal-media-controls button,.personal-rating-buttons button,.personal-history-row button{min-height:38px;border:1px solid #d5e0d1;background:#fffefa;color:#304c3e;border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer}
+.personal-media-controls button:hover,.personal-rating-buttons button:hover{background:#e5eee0}
+.personal-rating-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.personal-media-history{margin-top:16px;padding-top:10px;border-top:1px solid #d5e0d1;color:#395b43;font-size:13px}
+.personal-history-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #d5e0d1}
+.personal-history-row p{margin:4px 0;font-size:12px}
+.personal-goodbye-feature{margin:0 0 12px}
+@media(max-width:600px){.personal-media-filters label{min-width:130px}.personal-media-filters .personal-media-search{flex-basis:100%}}

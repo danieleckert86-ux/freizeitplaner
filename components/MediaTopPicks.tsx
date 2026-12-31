@@ -34,7 +34,7 @@ function PickCard({item,watchlist,now,rank}:{item:VerifiedMediaPick;watchlist:Me
   <div className="media-pick-actions"><a className="media-pick-primary" href={item.href} target="_blank" rel="noopener noreferrer">{pick.provider?'Bei '+providerLabel[pick.provider]+' im Abo':'Zum Film & Programm'} <ArrowUpRight size={14} aria-hidden="true"/></a><div className="media-pick-sources"><a href={pick.description_url} target="_blank" rel="noopener noreferrer">Beschreibung ↗</a><a href={pick.review_url} target="_blank" rel="noopener noreferrer">Kritik: {pick.review_label} ↗</a></div><HideFindButton find={makeFind(pick.kind,pick.media_id,pick.title)}/></div>
  </article>;
 }
-function GoodbyePickCard({episode}:{episode:Episode}){
+export function GoodbyePickCard({episode}:{episode:Episode}){
  return <article className="media-pick-card goodbye-top-pick">
   <div className="media-pick-head">
    <div className="media-pick-poster"><Film size={32} aria-hidden="true"/></div>

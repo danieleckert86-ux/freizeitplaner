@@ -48,12 +48,12 @@ test('watchlist only signals exact identity or matching title and year; no infer
  assert.equal(watchedPick(stream,[entry]),false);
  assert.equal(watchedPick(stream,[{...entry,watched:true} as WatchlistEntry]),true);
 });
-test('Cinema and streaming now use one curated selection, preserve bookmarks, full-source links and Goodbye',async()=>{
+test('Cinema offers full programme and separate personal recommendations, streaming stays curated',async()=>{
  const {readFile}=await import('node:fs/promises');
  const [cinema,streaming,card]=await Promise.all(['../components/CinemaSection.tsx','../components/StreamingSection.tsx','../components/PersonalMediaSelection.tsx'].map(p=>readFile(new URL(p,import.meta.url),'utf8')));
- assert.match(cinema,/<PersonalMediaSelection kind="cinema"/);assert.match(cinema,/Vollständiges Kinoprogramm/);
+ assert.match(cinema,/<PersonalMediaSelection kind="cinema"/);assert.match(cinema,/Vollständiges Kinoprogramm/);assert.match(cinema,/Alle Filme &amp; Spielzeiten/);assert.match(cinema,/<CinemaShowtimes/);assert.match(cinema,/candidates.map/);assert.doesNotMatch(cinema,/passesCinemaRating|passesMediaYear|passesProductionCountry|isAnime===true/);
  assert.match(streaming,/<PersonalMediaSelection/);assert.match(streaming,/<GoodbyeSection /);assert.match(streaming,/Weitere Titel bei JustWatch/);
- for(const code of [cinema,streaming]){assert.doesNotMatch(code,/<MediaViewSwitch/);}
+ assert.doesNotMatch(streaming,/<MediaViewSwitch/);
  assert.match(card,/<MediaBookmarkButton/);assert.match(card,/<HideFindButton/);assert.match(card,/Gesehene und bewertete Titel/);
  assert.match(card,/\/api\/media\/feedback/);
 });

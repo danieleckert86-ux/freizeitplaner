@@ -44,9 +44,9 @@ function GoodbyePickCard({episode}:{episode:Episode}){
     <span className="goodbye-badge is-new">Neu bei RTL+</span>
    </div>
   </div>
-  <div className="media-pick-copy"><p><strong>{episode.title}</strong></p><p>Folge {episode.number} · {dateLabel.format(new Date(episode.listedAt+'T12:00:00Z'))}</p></div>
-  <div className="media-pick-shows">Neu laut Datumsabgleich auf RTL+.</div>
-  <div className="media-pick-actions"><a className="media-pick-primary" href={episode.url} target="_blank" rel="noopener noreferrer">Auf RTL+ ansehen <ArrowUpRight size={14} aria-hidden="true"/></a><HideFindButton find={makeFind('goodbye',episode.id,episode.title)}/></div>
+  <div className="media-pick-copy"><p><strong>{episode.title}</strong></p><p>Folge {episode.number} · {episode.streamDate?'Verfügbar seit ':''}{dateLabel.format(new Date((episode.streamDate??episode.listedAt)+'T12:00:00Z'))}</p></div>
+  <div className="media-pick-shows">{episode.streamDate?'Streamingdatum von RTL bestätigt.':'Neu laut Datumsabgleich auf RTL+.'}</div>
+  <div className="media-pick-actions"><a className="media-pick-primary" href={episode.streamUrl??episode.url} target="_blank" rel="noopener noreferrer">Auf RTL+ ansehen <ArrowUpRight size={14} aria-hidden="true"/></a><HideFindButton find={makeFind('goodbye',episode.id,episode.title)}/></div>
  </article>;
 }
 export default function MediaTopPicks({kind,refreshVersion,watchlist}:{kind:MediaPickKind;refreshVersion:number;watchlist:MediaWatchlist}){

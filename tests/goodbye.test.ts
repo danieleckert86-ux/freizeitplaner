@@ -50,3 +50,21 @@ test('A failed refresh preserves future listings and their genuine successful ti
  const failed=await collectGoodbye({now:new Date(+now+3600000),previous:first,request:async()=>{throw Error('Timeout');}});
  assert.equal(failed.episodes.length,1);assert.equal(failed.episodes[0].listedAt,'2026-11-16');assert.equal(failed.checkedAt,first.checkedAt);assert.equal(failed.episodes[0].detailCheckedAt,first.episodes[0].detailCheckedAt);
 });
+
+test('RTL editorial streaming date is matched by exact title and episode number, before the TV date',async()=>{
+ const future=new Date('2026-12-31T12:00:00Z');
+ const title='Mallorca: Herzinfarkt bei Steff? Familie Sell: Mama wird DJ';
+ const list=card('04.01.2027').replace('Beispiel 1',title)+card('04.01.2027',2);
+ const channel='https://plus.rtl.de/video-tv/shows/goodbye-deutschland-die-auswanderer-771084/2027-1-123/episode-1-mallorca-123';
+ const editorial='<section><h2>Goodbye Deutschland auf RTL+</h2><a href="'+channel+'?utm_source=rtl"><div class="Episode_date__abc">So., 27.12.2026</div><h3>'+title+'</h3></a></section>';
+ const result=await collectGoodbye({now:future,request:async u=>u===GOODBYE_SOURCE?list:u===url(1)?detail('04.01.2027'):detail('17.03.2025',2),requestStreaming:async()=>editorial});
+ const {newestGoodbyeEpisode}=await import('../lib/goodbye-top-pick.ts');
+ assert.equal(result.streamSourceStatus,'ok');
+ assert.equal(result.episodes[0].streamDate,'2026-12-27');assert.equal(result.episodes[0].streamUrl,channel);
+ assert.equal(result.episodes[1].streamDate,undefined);
+ assert.equal(newestGoodbyeEpisode(result,future)?.id,'rtl:1');
+ const wrong=await collectGoodbye({now:future,request:async u=>u===GOODBYE_SOURCE?list:detail('04.01.2027'),requestStreaming:async()=>editorial.replace('episode-1-','episode-6-')});
+ assert.equal(newestGoodbyeEpisode(wrong,future),null);
+ const failed=await collectGoodbye({now:future,request:async u=>u===GOODBYE_SOURCE?list:detail('04.01.2027'),requestStreaming:async()=>{throw Error('offline');}});
+ assert.equal(failed.status,'partial');assert.equal(newestGoodbyeEpisode(failed,future),null);
+});

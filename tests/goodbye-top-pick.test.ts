@@ -29,3 +29,13 @@ test('Streaming reserves one slot and preserves editorial picks, no RTL fetch fo
  assert.match(code,/\/api\/streaming\/goodbye/);assert.match(code,/\.slice\(0,goodbye\?2:3\)/);
  assert.match(code,/rank=\{index\+\(goodbye\?2:1\)\}/);
 });
+
+test('Official early streaming release qualifies; future, stale, spoofed, repeated and expired releases do not',()=>{
+ const future={...episode(2,'2026-12-28'),streamDate:'2026-12-22',streamDateCheckedAt:current,streamUrl:'https://plus.rtl.de/video-tv/shows/goodbye-deutschland-die-auswanderer-771084/2026-12-123/episode-2-test-123'};
+ assert.equal(newestGoodbyeEpisode(feed([future]),now)?.id,'rtl:2');
+ for(const patch of [{streamDate:'2026-12-25'},{streamDate:'2026-12-10'},{streamDateCheckedAt:'2026-12-21T07:00:00Z'},{streamUrl:'https://example.com/episode-2-test-123'},{label:'Wiederholung' as const},{detailDate:'2025-01-01'}]){
+  assert.equal(newestGoodbyeEpisode(feed([{...future,...patch}]),now),null);
+ }
+ const past=episode(1,'2026-12-23');
+ assert.equal(newestGoodbyeEpisode(feed([future,past]),now)?.id,'rtl:1');
+});
